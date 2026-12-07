@@ -125,7 +125,7 @@ h1,h2,h3{margin:0}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hudBtns"><button id="pauseB">II</button><button id="dashB">遁<small>DASH</small></button></div>
+<div id="hudBtns"><button id="pauseB">II</button><button id="dashB"><span data-i="dash1"></span><small data-i="dash2"></small></button></div>
 <div class="toast" id="toast"></div>
 
 <!-- TITLE -->
@@ -133,37 +133,38 @@ h1,h2,h3{margin:0}
   <div class="title-wrap" id="titleBg"></div>
   <div class="logo"><div class="cn">仙逆·斩魔录</div><div class="en">IMMORTAL SURVIVORS</div></div>
   <div class="menu">
-    <div style="text-align:center"><span class="stones"><i class="gem"></i><span class="stoneN">0</span> 灵石</span></div>
-    <button class="btn" id="bStart">踏上仙途 · START</button>
-    <button class="btn blue" id="bCult">修炼 · CULTIVATE</button>
+    <div style="text-align:center"><span class="stones"><i class="gem"></i><span class="stoneN">0</span> <span data-i="stones"></span></span></div>
+    <button class="btn" id="bStart" data-i="start"></button>
+    <button class="btn blue" id="bCult" data-i="cult"></button>
+    <button class="btn grey" id="bLang" style="padding:9px 14px;font-size:15px"></button>
     <div id="loadTxt" style="text-align:center;font-size:12px;color:#ccd">Loading…</div>
   </div>
 </div>
 
 <!-- HERO -->
 <div class="ov dim" id="scrHero">
-  <div class="hdr"><button class="btn grey sm" data-back="scrTitle">◀</button><h2>选择修士 · HERO</h2><span></span></div>
+  <div class="hdr"><button class="btn grey sm" data-back="scrTitle">◀</button><h2 data-i="hHero"></h2><span></span></div>
   <div class="heroes" id="heroList"></div>
   <div class="hinfo" id="heroInfo"></div>
-  <button class="btn" style="margin-top:14px;width:min(320px,86vw)" id="bHeroOk">选择关卡 · STAGES ▶</button>
+  <button class="btn" style="margin-top:14px;width:min(320px,86vw)" id="bHeroOk" data-i="toStages"></button>
 </div>
 
 <!-- STAGES -->
 <div class="ov dim" id="scrStage">
-  <div class="hdr"><button class="btn grey sm" data-back="scrHero">◀</button><h2>仙途 · CHAPTERS</h2><span class="stones"><i class="gem"></i><span class="stoneN">0</span></span></div>
+  <div class="hdr"><button class="btn grey sm" data-back="scrHero">◀</button><h2 data-i="hChap"></h2><span class="stones"><i class="gem"></i><span class="stoneN">0</span></span></div>
   <div class="chapters" id="chapList"></div>
 </div>
 
 <!-- CULTIVATE -->
 <div class="ov dim" id="scrCult">
-  <div class="hdr"><button class="btn grey sm" data-back="scrTitle">◀</button><h2>修炼 · CULTIVATE</h2><span class="stones"><i class="gem"></i><span class="stoneN">0</span></span></div>
+  <div class="hdr"><button class="btn grey sm" data-back="scrTitle">◀</button><h2 data-i="hCult"></h2><span class="stones"><i class="gem"></i><span class="stoneN">0</span></span></div>
   <div class="realm" id="realmTxt"></div>
   <div class="cult" id="cultList"></div>
 </div>
 
 <!-- LEVEL UP -->
 <div class="ov dim" id="scrLevel">
-  <div class="banner">突破 · LEVEL UP</div>
+  <div class="banner" data-i="lvlup"></div>
   <div style="font-size:13px;color:var(--dim)" id="lvlLeft"></div>
   <div class="cards" id="lvlCards"></div>
 </div>
@@ -171,25 +172,26 @@ h1,h2,h3{margin:0}
 <!-- SHOP -->
 <div class="ov dim" id="scrShop">
   <div class="shop">
-    <div class="shopbar"><span class="ess"><i class="orb"></i><span id="shopEss">0</span></span><b style="color:var(--gold);font-size:17px" id="shopTitle">备战</b><button class="btn grey sm" id="bStats">📊</button></div>
+    <div class="shopbar"><span class="ess"><i class="orb"></i><span id="shopEss">0</span></span><b style="color:var(--gold);font-size:17px" id="shopTitle"></b><button class="btn grey sm" id="bStats">📊</button></div>
     <div class="offers" id="offers"></div>
-    <div style="display:flex;gap:8px;justify-content:center"><button class="btn blue sm" id="bReroll">🎲 刷新 <span id="rrCost"></span></button></div>
-    <div class="lbl">法器 WEAPONS <span id="wCount"></span> · 点击合成/出售 Tap to merge / sell</div>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn blue sm" id="bReroll">🎲 <span data-i="reroll"></span> <span id="rrCost"></span></button></div>
+    <div class="lbl"><span data-i="weapons"></span> <span id="wCount"></span> · <span data-i="tapMerge"></span></div>
     <div class="slots" id="wSlots"></div>
-    <div class="lbl">法宝 TREASURES</div>
+    <div class="lbl" data-i="treasures"></div>
     <div class="items" id="iSlots"></div>
-    <button class="btn green" id="bGo" style="margin-top:4px">▶ 出战 · NEXT WAVE</button>
+    <button class="btn green" id="bGo" style="margin-top:4px" data-i="go"></button>
   </div>
 </div>
 
 <!-- PAUSE -->
 <div class="ov dim" id="scrPause">
-  <div class="banner gold" style="margin-top:12vh">暂停 · PAUSED</div>
+  <div class="banner gold" style="margin-top:12vh" data-i="paused"></div>
   <div class="hinfo" style="max-width:340px"><div class="stats" id="pauseStats"></div></div>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;width:min(300px,80vw)">
-    <button class="btn green" id="bResume">继续 · RESUME</button>
-    <button class="btn grey" id="bSfx">🔊 音效 SOUND</button>
-    <button class="btn grey" id="bQuit">放弃 · QUIT</button>
+    <button class="btn green" id="bResume" data-i="resume"></button>
+    <button class="btn grey" id="bSfx"></button>
+    <button class="btn grey" id="bLang2"></button>
+    <button class="btn grey" id="bQuit" data-i="quit"></button>
   </div>
 </div>
 
@@ -198,9 +200,9 @@ h1,h2,h3{margin:0}
   <div class="res-big" id="resTitle"></div>
   <div class="hinfo" style="max-width:340px;text-align:center" id="resInfo"></div>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;width:min(300px,80vw)">
-    <button class="btn" id="bResNext">下一关 · NEXT</button>
-    <button class="btn blue" id="bResRetry">再战 · RETRY</button>
-    <button class="btn grey" id="bResMenu">返回 · MENU</button>
+    <button class="btn" id="bResNext" data-i="next"></button>
+    <button class="btn blue" id="bResRetry" data-i="retry"></button>
+    <button class="btn grey" id="bResMenu" data-i="menu"></button>
   </div>
 </div>
 
@@ -276,35 +278,50 @@ let SAVE={stones:0,cleared:{},meta:{},hero:'sword',sfx:true};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)SAVE=Object.assign(SAVE,s)}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 sfxOn=SAVE.sfx!==false;
+/* ---------------- LANGUAGE ---------------- */
+let LANG=SAVE.lang||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
+const T=(zh,en)=>LANG==='zh'?zh:en;
+const I18N={dash1:['遁','DASH'],dash2:['冲刺',''],stones:['灵石','Stones'],start:['踏上仙途','Start Journey'],cult:['修炼','Cultivate'],hHero:['选择修士','Choose Hero'],toStages:['选择关卡 ▶','Stages ▶'],
+ hChap:['仙途','Chapters'],hCult:['修炼','Cultivate'],lvlup:['突破','LEVEL UP'],reroll:['刷新','Reroll'],weapons:['法器','WEAPONS'],tapMerge:['点击合成/出售','Tap to merge / sell'],treasures:['法宝','TREASURES'],
+ go:['▶ 出战','▶ NEXT WAVE'],paused:['暂停','PAUSED'],resume:['继续','Resume'],quit:['放弃','Quit'],next:['下一关','Next Stage'],retry:['再战','Retry'],menu:['返回','Menu']};
+function applyLang(){document.documentElement.lang=LANG==='zh'?'zh':'en';
+ document.querySelectorAll('[data-i]').forEach(e=>{const v=I18N[e.dataset.i];if(v)e.textContent=T(v[0],v[1])});
+ const lb=T('🌐 语言：中文','🌐 Language: English');['#bLang','#bLang2'].forEach(id=>{const b=document.querySelector(id);if(b)b.textContent=lb});
+ const sb=document.querySelector('#bSfx');if(sb)sb.textContent=(sfxOn?'🔊 ':'🔇 ')+T('音效','Sound');}
+function setLang(l){LANG=l;SAVE.lang=l;save();applyLang();
+ // re-render whatever is open
+ if($('#scrHero').classList.contains('show'))renderHeroes();if($('#scrStage').classList.contains('show'))renderStages();if($('#scrCult').classList.contains('show'))renderCult();
+ if($('#scrShop').classList.contains('show')&&run){openShop(false)}if($('#scrPause').classList.contains('show')&&run)$('#pauseStats').innerHTML=statsHtml();}
+const wn=D=>T(D.name,D.en),tn=t=>T(TIER_NAME[t],TIER_EN[t]),sn=k=>T(STAT_INFO[k][0],STAT_INFO[k][1]),bn_=b=>T(b.name,b.en);
 
 /* ---------------- DATA ---------------- */
 const TIER_NAME=['','凡','灵','玄','仙'], TIER_EN=['','I','II','III','IV'];
 const HEROES=[
  {id:'sword',img:'hero_sword',name:'林逆',en:'Lin Ni · Sword Cultivator',start:'flame',bonus:{melee:10,atkspd:5},
-  txt:'冷傲剑修，逆天而行。<br><b>起始：</b>赤炎剑 Flame Sword<br><b>天赋：</b>近战 +10%，攻速 +5%'},
+  txt:'冷傲剑修，逆天而行。<br><b>起始：</b>赤炎剑<br><b>天赋：</b>近战 +10%，攻速 +5%',txtEn:'A cold, proud sword cultivator who defies the heavens.<br><b>Starts with:</b> Flame Sword<br><b>Talent:</b> Melee +10%, Attack speed +5%'},
  {id:'spear',img:'hero_spear',name:'苏婉',en:'Su Wan · Spear Maiden',start:'spear',bonus:{speed:10,dodge:5,maxHp:15},
-  txt:'灵动枪修，一枪破万法。<br><b>起始：</b>蛟龙枪 Dragon Spear<br><b>天赋：</b>移速 +10%，闪避 +5%，生命 +15'},
+  txt:'灵动枪修，一枪破万法。<br><b>起始：</b>蛟龙枪<br><b>天赋：</b>移速 +10%，闪避 +5%，生命 +15',txtEn:'A nimble spear maiden whose single thrust breaks every spell.<br><b>Starts with:</b> Dragon Spear<br><b>Talent:</b> Speed +10%, Dodge +5%, Max HP +15'},
  {id:'soul',img:'hero_soul',name:'魂老',en:'Elder Hun · Soul Sage',start:'banner',bonus:{spell:15,lifesteal:3,maxHp:-10,speed:-5},
-  txt:'万魂幡主，役使幽魂。<br><b>起始：</b>万魂幡 Soul Banner<br><b>天赋：</b>法术 +15%，吸血 +3%，生命 −10，移速 −5%'},
+  txt:'万魂幡主，役使幽魂。<br><b>起始：</b>万魂幡<br><b>天赋：</b>法术 +15%，吸血 +3%，生命 −10，移速 −5%',txtEn:'Master of the Soul Banner who commands restless spirits.<br><b>Starts with:</b> Soul Banner<br><b>Talent:</b> Spell +15%, Lifesteal +3%, Max HP −10, Speed −5%'},
 ];
 // weapon kinds: melee (arc slash), thrust (spear line), soul (homing), beam, throw (aoe), bolt (piercing swords)
 const WEAPONS={
  flame:{name:'赤炎剑',en:'Flame Sword',icon:'w_flame',kind:'melee',cls:'melee',el:'fire',col:'#ff6a2a',col2:'#ffd36b',tip:135,
-   dmg:[10,16,26,43],cd:[1.0,.92,.84,.74],range:100,arc:2.3,burn:[4,7,11,18],price:[14,30,58,100],desc:t=>`火焰斩击，灼烧 ${WEAPONS.flame.burn[t-1]}/秒 3秒`},
+   dmg:[10,16,26,43],cd:[1.0,.92,.84,.74],range:100,arc:2.3,burn:[4,7,11,18],price:[14,30,58,100],desc:t=>T(`火焰斩击，灼烧 ${WEAPONS.flame.burn[t-1]}/秒 3秒`,`Fire slash, burns ${WEAPONS.flame.burn[t-1]}/s for 3s`)},
  frost:{name:'寒霜剑',en:'Frost Sword',icon:'w_frost',kind:'melee',cls:'melee',el:'ice',col:'#7fe0ff',col2:'#e8fbff',tip:135,
-   dmg:[8,13,22,37],cd:[1.05,.95,.86,.76],range:100,arc:2.3,slow:[.35,.42,.5,.6],freeze:[0,.1,.18,.28],price:[14,30,58,100],desc:t=>`寒冰斩击，减速 ${Math.round(WEAPONS.frost.slow[t-1]*100)}%`+(t>1?`，${Math.round(WEAPONS.frost.freeze[t-1]*100)}% 冰封`:'')},
+   dmg:[8,13,22,37],cd:[1.05,.95,.86,.76],range:100,arc:2.3,slow:[.35,.42,.5,.6],freeze:[0,.1,.18,.28],price:[14,30,58,100],desc:t=>T(`寒冰斩击，减速 ${Math.round(WEAPONS.frost.slow[t-1]*100)}%`+(t>1?`，${Math.round(WEAPONS.frost.freeze[t-1]*100)}% 冰封`:''),`Ice slash, slows ${Math.round(WEAPONS.frost.slow[t-1]*100)}%`+(t>1?`, ${Math.round(WEAPONS.frost.freeze[t-1]*100)}% freeze`:''))},
  thunder:{name:'雷霆剑',en:'Thunder Sword',icon:'w_thunder',kind:'melee',cls:'melee',el:'thunder',col:'#b98cff',col2:'#f1e6ff',tip:135,
-   dmg:[8,13,22,36],cd:[1.1,1.0,.9,.8],range:96,arc:2.0,chain:[2,3,4,6],price:[16,32,62,105],desc:t=>`雷霆斩击，连锁闪电 ${WEAPONS.thunder.chain[t-1]} 目标`},
+   dmg:[8,13,22,36],cd:[1.1,1.0,.9,.8],range:96,arc:2.0,chain:[2,3,4,6],price:[16,32,62,105],desc:t=>T(`雷霆斩击，连锁闪电 ${WEAPONS.thunder.chain[t-1]} 目标`,`Thunder slash, chain lightning to ${WEAPONS.thunder.chain[t-1]} foes`)},
  spear:{name:'蛟龙枪',en:'Dragon Spear',icon:'w_spear',kind:'thrust',cls:'melee',el:'metal',col:'#ffe08a',col2:'#fff',tip:-45,
-   dmg:[12,20,34,56],cd:[1.15,1.05,.95,.85],range:175,width:30,price:[15,31,60,102],desc:t=>`直刺穿透一线所有敌人`},
+   dmg:[12,20,34,56],cd:[1.15,1.05,.95,.85],range:175,width:30,price:[15,31,60,102],desc:t=>T(`直刺穿透一线所有敌人`,`Thrust that pierces every foe in a line`)},
  banner:{name:'万魂幡',en:'Soul Banner',icon:'w_banner',kind:'soul',cls:'spell',el:'soul',col:'#b36bff',col2:'#e4c8ff',tip:-90,
-   dmg:[6,10,16,26],cd:[1.0,.95,.9,.85],count:[2,3,4,6],range:330,price:[15,32,62,105],desc:t=>`放出 ${WEAPONS.banner.count[t-1]} 道追魂，自动追踪`},
+   dmg:[6,10,16,26],cd:[1.0,.95,.9,.85],count:[2,3,4,6],range:330,price:[15,32,62,105],desc:t=>T(`放出 ${WEAPONS.banner.count[t-1]} 道追魂，自动追踪`,`Releases ${WEAPONS.banner.count[t-1]} homing souls`)},
  bagua:{name:'八卦镜',en:'Bagua Mirror',icon:'w_bagua',kind:'beam',cls:'spell',el:'light',col:'#ffd76a',col2:'#fffbe6',tip:0,
-   dmg:[5,8,13,21],cd:[2.0,1.85,1.7,1.5],range:360,dur:.5,width:[14,18,24,32],price:[17,34,65,110],desc:t=>`八卦神光，持续光束穿透（每0.1秒伤害）`},
+   dmg:[5,8,13,21],cd:[2.0,1.85,1.7,1.5],range:360,dur:.5,width:[14,18,24,32],price:[17,34,65,110],desc:t=>T(`八卦神光，持续光束穿透（每0.1秒伤害）`,`Holy bagua beam that pierces (hits every 0.1s)`)},
  talisman:{name:'五雷符',en:'Thunder Talisman',icon:'w_talisman',kind:'throw',cls:'spell',el:'thunder',col:'#ffe55c',col2:'#fff',tip:-90,
-   dmg:[14,24,40,66],cd:[1.7,1.55,1.4,1.25],range:300,radius:[62,72,84,100],price:[15,31,60,102],desc:t=>`掷出雷符，天雷轰击范围 ${WEAPONS.talisman.radius[t-1]}`},
+   dmg:[14,24,40,66],cd:[1.7,1.55,1.4,1.25],range:300,radius:[62,72,84,100],price:[15,31,60,102],desc:t=>T(`掷出雷符，天雷轰击范围 ${WEAPONS.talisman.radius[t-1]}`,`Thrown talisman calls lightning, radius ${WEAPONS.talisman.radius[t-1]}`)},
  flysword:{name:'御剑术',en:'Flying Swords',icon:'w_flyswords',kind:'bolt',cls:'spell',el:'metal',col:'#cfefff',col2:'#fff',tip:90,
-   dmg:[7,11,18,30],cd:[.85,.78,.7,.6],count:[1,2,2,3],pierce:[2,3,4,6],range:340,price:[14,30,58,100],desc:t=>`飞剑 ×${WEAPONS.flysword.count[t-1]}，穿透 ${WEAPONS.flysword.pierce[t-1]}`},
+   dmg:[7,11,18,30],cd:[.85,.78,.7,.6],count:[1,2,2,3],pierce:[2,3,4,6],range:340,price:[14,30,58,100],desc:t=>T(`飞剑 ×${WEAPONS.flysword.count[t-1]}，穿透 ${WEAPONS.flysword.pierce[t-1]}`,`${WEAPONS.flysword.count[t-1]} flying sword(s), pierce ${WEAPONS.flysword.pierce[t-1]}`)},
 };
 const W_IDS=Object.keys(WEAPONS);
 const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage'};
@@ -315,11 +332,11 @@ const KINDS={},ARCS={};W_IDS.forEach(k=>{KINDS[k]=WEAPONS[k].kind;ARCS[k]=WEAPON
 const STAT_INFO={maxHp:['生命','Max HP',''],regen:['回春','Regen','/5s'],lifesteal:['吸血','Lifesteal','%'],dmg:['伤害','Damage','%'],melee:['近战','Melee','%'],spell:['法术','Spell','%'],
  atkspd:['攻速','Atk Speed','%'],crit:['暴击','Crit','%'],range:['范围','Range',''],armor:['护体','Armor',''],dodge:['闪避','Dodge','%'],speed:['身法','Speed','%'],luck:['福缘','Luck',''],harvest:['聚灵','Harvest','']};
 const LVL_UPS=[
- {s:'maxHp',v:[8,12,16,24],ic:'❤️',n:'淬体'},{s:'regen',v:[1,2,3,4],ic:'🌿',n:'回春'},{s:'lifesteal',v:[1,2,3,4],ic:'🩸',n:'噬血'},
- {s:'dmg',v:[4,6,9,13],ic:'⚔️',n:'剑意'},{s:'melee',v:[5,8,12,16],ic:'🗡️',n:'武道'},{s:'spell',v:[5,8,12,16],ic:'🔮',n:'法力'},
- {s:'atkspd',v:[4,6,9,13],ic:'⚡',n:'疾风'},{s:'crit',v:[3,4,6,8],ic:'👁️',n:'天眼'},{s:'range',v:[12,20,30,40],ic:'🎯',n:'神识'},
- {s:'armor',v:[1,2,3,4],ic:'🛡️',n:'金身'},{s:'dodge',v:[3,4,6,8],ic:'💨',n:'身法'},{s:'speed',v:[3,5,7,10],ic:'👣',n:'轻功'},
- {s:'luck',v:[5,8,12,18],ic:'🍀',n:'福缘'},{s:'harvest',v:[3,5,7,10],ic:'💎',n:'聚灵'}];
+ {s:'maxHp',v:[8,12,16,24],ic:'❤️',n:'淬体',en:'Body Forging'},{s:'regen',v:[1,2,3,4],ic:'🌿',n:'回春',en:'Rejuvenation'},{s:'lifesteal',v:[1,2,3,4],ic:'🩸',n:'噬血',en:'Bloodthirst'},
+ {s:'dmg',v:[4,6,9,13],ic:'⚔️',n:'剑意',en:'Sword Intent'},{s:'melee',v:[5,8,12,16],ic:'🗡️',n:'武道',en:'Martial Way'},{s:'spell',v:[5,8,12,16],ic:'🔮',n:'法力',en:'Mana'},
+ {s:'atkspd',v:[4,6,9,13],ic:'⚡',n:'疾风',en:'Gale'},{s:'crit',v:[3,4,6,8],ic:'👁️',n:'天眼',en:'Heavenly Eye'},{s:'range',v:[12,20,30,40],ic:'🎯',n:'神识',en:'Divine Sense'},
+ {s:'armor',v:[1,2,3,4],ic:'🛡️',n:'金身',en:'Golden Body'},{s:'dodge',v:[3,4,6,8],ic:'💨',n:'身法',en:'Footwork'},{s:'speed',v:[3,5,7,10],ic:'👣',n:'轻功',en:'Lightness Skill'},
+ {s:'luck',v:[5,8,12,18],ic:'🍀',n:'福缘',en:'Fortune'},{s:'harvest',v:[3,5,7,10],ic:'💎',n:'聚灵',en:'Spirit Gathering'}];
 const ITEMS=[
  {id:'pill',img:'it_pill',n:'筑基丹',en:'Foundation Pill',t:1,p:18,m:{maxHp:15,regen:2}},
  {id:'core',img:'it_core',n:'金丹',en:'Golden Core',t:2,p:30,m:{dmg:10}},
@@ -364,13 +381,13 @@ const CHAPTERS=[
 ];
 const WAVES_PER_STAGE=5, WAVE_DUR=[25,32,38,44,0];
 const META=[
- {id:'hp',ic:'❤️',n:'炼体 Body Tempering',d:'+6 生命 Max HP',max:10,ap:{maxHp:6}},
- {id:'dmg',ic:'⚔️',n:'剑意 Sword Intent',d:'+3% 伤害 Damage',max:10,ap:{dmg:3}},
- {id:'spd',ic:'👣',n:'身法 Footwork',d:'+2% 移速 Speed',max:8,ap:{speed:2}},
- {id:'arm',ic:'🛡️',n:'金身 Golden Body',d:'+1 护体 Armor',max:6,ap:{armor:1}},
- {id:'ess',ic:'💎',n:'灵脉 Spirit Vein',d:'开局 +6 灵气 Essence',max:8,ap:{}},
- {id:'xp',ic:'📜',n:'悟性 Insight',d:'+6% 经验 XP gain',max:8,ap:{}},
- {id:'dash',ic:'💨',n:'遁术 Escape Art',d:'冲刺冷却 −0.2s',max:5,ap:{}},
+ {id:'hp',ic:'❤️',n:'炼体',en:'Body Tempering',d:'+6 生命',dEn:'+6 Max HP',max:10,ap:{maxHp:6}},
+ {id:'dmg',ic:'⚔️',n:'剑意',en:'Sword Intent',d:'+3% 伤害',dEn:'+3% Damage',max:10,ap:{dmg:3}},
+ {id:'spd',ic:'👣',n:'身法',en:'Footwork',d:'+2% 移速',dEn:'+2% Speed',max:8,ap:{speed:2}},
+ {id:'arm',ic:'🛡️',n:'金身',en:'Golden Body',d:'+1 护体',dEn:'+1 Armor',max:6,ap:{armor:1}},
+ {id:'ess',ic:'💎',n:'灵脉',en:'Spirit Vein',d:'开局 +6 灵气',dEn:'+6 Essence at start',max:8,ap:{}},
+ {id:'xp',ic:'📜',n:'悟性',en:'Insight',d:'+6% 经验',dEn:'+6% XP gain',max:8,ap:{}},
+ {id:'dash',ic:'💨',n:'遁术',en:'Escape Art',d:'冲刺冷却 −0.2秒',dEn:'Dash cooldown −0.2s',max:5,ap:{}},
 ];
 const REALMS=['凡人 Mortal','炼气 Qi Refining','筑基 Foundation','结丹 Core Formation','元婴 Nascent Soul','化神 Spirit Severing','婴变 Soul Transform','问鼎 Ascendant','阴虚 Yin Void','阳实 Yang Truth','天尊 Heavenly Lord'];
 const metaLv=id=>SAVE.meta[id]||0;
@@ -412,8 +429,8 @@ function startWave(){
   initWeapons();
   mode='play';showOv(null);$('#hudBtns').classList.add('show');
   const ch=CHAPTERS[run.chapter];
-  if(run.isBoss){const b=BOSSES[ch.stages[run.stage]];toast(`⚠ ${b.name} ${b.en} ⚠`,2200,'#ff6b6b');setTimeout(()=>{if(mode==='play'||mode==='pause')spawnBoss()},1400);}
-  else toast(`第 ${run.wave} 波 · WAVE ${run.wave}`,1400);
+  if(run.isBoss){const b=BOSSES[ch.stages[run.stage]];toast(`⚠ ${bn_(b)} ⚠`,2200,'#ff6b6b');setTimeout(()=>{if(mode==='play'||mode==='pause')spawnBoss()},1400);}
+  else toast(T(`第 ${run.wave} 波`,`WAVE ${run.wave}`),1400);
 }
 
 /* ---------------- SPAWNING ---------------- */
@@ -496,18 +513,18 @@ function bossDead(e){
   for(let i=0;i<30;i++)pickups.push({k:'ess',x:e.x+rnd(-40,40),y:e.y+rnd(-40,40),vx:rnd(-160,160),vy:rnd(-160,160),v:2,t:0});
   enemies.forEach(o=>{if(!o.dead&&o!==e){o.dead=1;fx.push({k:'pop',x:o.x,y:o.y,img:o.d.img,size:o.size,face:o.face,life:.28,max:.28})}});
   eBullets=[];
-  toast(`斩杀 ${e.d.name}！ BOSS SLAIN`,2000,'#ffd66b');
+  toast(T(`斩杀 ${e.d.name}！`,`${e.d.en} SLAIN!`),2000,'#ffd66b');
   setTimeout(()=>endWave(),2200);
 }
 function hurtPlayer(dmg,src){
   if(P.inv>0||mode!=='play')return;
-  if(Math.random()*100<run.st.dodge){num(P.x,P.y-60,0,false,'#aee');nums[nums.length-1].txt='闪避';P.inv=.25;return}
+  if(Math.random()*100<run.st.dodge){num(P.x,P.y-60,0,false,'#aee');nums[nums.length-1].txt=T('闪避','Dodge');P.inv=.25;return}
   const a=run.st.armor;const red=a>=0?1/(1+a/15):(1-a/15);dmg=Math.max(1,dmg*red);
   P.hp-=dmg;P.inv=.6;P.hurtT=.35;cam.shake=Math.max(cam.shake,7);sfx('hurt');
   num(P.x,P.y-60,dmg,false,'#ff5d5d');
   if(P.hp<=0){
     if(run.items.includes('revive')&&!run.revived){run.revived=1;run.items.splice(run.items.indexOf('revive'),1);computeStats();P.hp=P.maxHp*.6;P.inv=2.5;
-      toast('九转还魂！ REVIVED',1600,'#ffd66b');ring(P.x,P.y,'#ffd66b',220,.9,8);enemies.forEach(e=>{if(!e.isBoss&&dist2(e,P)<220*220)hurtEnemy(e,9999,false)});return}
+      toast(T('九转还魂！','REVIVED!'),1600,'#ffd66b');ring(P.x,P.y,'#ffd66b',220,.9,8);enemies.forEach(e=>{if(!e.isBoss&&dist2(e,P)<220*220)hurtEnemy(e,9999,false)});return}
     P.hp=0;gameOver(false);
   }
 }
@@ -668,7 +685,7 @@ function updateEnemies(dt){
 function shoot(e,a,spd,col,r,acc){eBullets.push({x:e.x,y:e.y-e.size*.35,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:r||9,dmg:e.dmg*.7,col:col||e.d.col,life:6,acc})}
 function updateBoss(e,dt,sp){
   const d=e.d;e.actT-=dt;const ph2=e.hp<e.maxHp*.5;
-  if(ph2&&e.phase===1){e.phase=2;toast('狂暴！ ENRAGED',1400,'#ff5050');sfx('roar');cam.shake=16;ring(e.x,e.y,'#ff3030',220,.8,8)}
+  if(ph2&&e.phase===1){e.phase=2;toast(T('狂暴！','ENRAGED!'),1400,'#ff5050');sfx('roar');cam.shake=16;ring(e.x,e.y,'#ff3030',220,.8,8)}
   const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy)||1;
   if(Math.abs(dx)>4)e.face=dx>0?1:-1;
   const A=e.act;
@@ -760,7 +777,7 @@ function updatePlayer(dt){
     if(d<22){p.got=1;
       if(p.k==='ess'){run.ess+=p.v;gainXp(p.v);sfx('pick')}
       else if(p.k==='fruit'){heal(Math.round(P.maxHp*.15));sfx('lvl')}
-      else if(p.k==='chest'){run.chests=(run.chests||0)+1;toast('🎁 宝箱 Treasure Chest!',1200,'#ffd66b');sfx('buy')}}
+      else if(p.k==='chest'){run.chests=(run.chests||0)+1;toast(T('🎁 宝箱！','🎁 Treasure Chest!'),1200,'#ffd66b');sfx('buy')}}
   }
   pickups=pickups.filter(p=>!p.got);
 }
@@ -790,8 +807,8 @@ function nextBetween(){
 function openChest(){
   const pool=ITEMS.filter(i=>!(i.max&&run.items.includes(i.id)));
   const it=rollItem(pool);run.items.push(it.id);computeStats();
-  popup(`<div class="banner gold" style="margin:0 0 8px;font-size:20px">宝箱 · CHEST</div>${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp',1)}<div class="c${it.t}" style="font-weight:900;font-size:18px">${it.n} ${it.en}</div><div style="font-size:13px;margin-top:4px">${modTxt(it.m)}</div>`,
-    [['收下 · TAKE','btn',()=>{closePop();nextBetween()}]]);
+  popup(`<div class="banner gold" style="margin:0 0 8px;font-size:20px">${T('宝箱','CHEST')}</div>${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp',1)}<div class="c${it.t}" style="font-weight:900;font-size:18px">${T(it.n,it.en)}</div><div style="font-size:13px;margin-top:4px">${modTxt(it.m)}</div>`,
+    [[T('收下','Take'),'btn',()=>{closePop();nextBetween()}]]);
 }
 function rollTier(bonus){
   const L=run.st.luck,w=run.wave+run.g*2+(bonus||0);
@@ -805,10 +822,10 @@ function showLevelUp(){
   mode='levelup';
   const opts=[];const used=new Set();
   while(opts.length<3){const u=pick(LVL_UPS);if(used.has(u.s))continue;used.add(u.s);opts.push({u,t:rollTier()})}
-  $('#lvlLeft').textContent=run.pend>1?`剩余 ${run.pend} 次突破 · ${run.pend} level-ups left`:'选择一项天赋 · Choose one';
+  $('#lvlLeft').textContent=run.pend>1?T(`剩余 ${run.pend} 次突破`,`${run.pend} level-ups left`):T('选择一项天赋','Choose one');
   const box=$('#lvlCards');box.innerHTML='';
   opts.forEach(o=>{const v=o.u.v[o.t-1],si=STAT_INFO[o.u.s];const c=document.createElement('div');c.className='card t'+o.t;
-    c.innerHTML=`<div class="ic">${o.u.ic}</div><div class="nm c${o.t}">${o.u.n}·${TIER_NAME[o.t]}</div><div class="ds"><span class="up">+${v}${si[2]}</span> ${si[0]}<br><small>${si[1]}</small></div>`;
+    c.innerHTML=`<div class="ic">${o.u.ic}</div><div class="nm c${o.t}">${T(o.u.n,o.u.en)} · ${tn(o.t)}</div><div class="ds"><span class="up">+${v}${si[2]}</span> ${sn(o.u.s)}</div>`;
     c.onclick=()=>{sfx('buy');run.lvlStats[o.u.s]=(run.lvlStats[o.u.s]||0)+v;run.pend--;computeStats();nextBetween()};box.appendChild(c)});
   showOv('scrLevel');
 }
@@ -825,10 +842,10 @@ function genOffers(){
 }
 function openShop(fresh){
   mode='shop';if(fresh){run.rerolls=0;genOffers()}
-  $('#shopTitle').textContent=`备战第 ${run.wave+1} 波 · WAVE ${run.wave+1}${run.wave+1===WAVES_PER_STAGE?' 👹BOSS':''}`;
+  $('#shopTitle').textContent=T(`备战第 ${run.wave+1} 波`,`Next: Wave ${run.wave+1}`)+(run.wave+1===WAVES_PER_STAGE?' 👹BOSS':'');
   renderShop();showOv('scrShop');
 }
-function modTxt(m){return Object.entries(m).map(([k,v])=>`<span class="${v>0?'up':'dn'}">${v>0?'+':''}${v}${STAT_INFO[k][2]}</span> ${STAT_INFO[k][0]}`).join('<br>')||'<span class="up">死后复活一次 (60% HP)</span><br>Revive once'}
+function modTxt(m){return Object.entries(m).map(([k,v])=>`<span class="${v>0?'up':'dn'}">${v>0?'+':''}${v}${STAT_INFO[k][2]}</span> ${sn(k)}`).join('<br>')||`<span class="up">${T('死后复活一次 (60% 生命)','Revive once at 60% HP')}</span>`}
 function itemKey(id){return G3on()&&G3D.ITEM_KEY[id]?G3D.ITEM_KEY[id]:null}
 function pvHtml(key,img,big){if(key&&G3on()&&G3D.has(key)){const s=big?256:168;return `<canvas class="pv" data-k="${key}" width="${s}" height="${s}" style="${big?'width:128px;height:128px':''}"></canvas>`}return `<img src="${img}" ${big?'style="height:90px"':''}>`}
 function canMerge(w){return w.t<4&&run.weapons.filter(x=>x.id===w.id&&x.t===w.t).length>=2}
@@ -838,9 +855,9 @@ function renderShop(){
   run.offers.forEach((o,i)=>{
     const el=document.createElement('div');let price,html;
     if(o.type==='w'){const D=WEAPONS[o.id];price=wPrice(o.id,o.t);
-      html=`<div class="tg">法器 ${D.cls==='melee'?'近战':'法术'}</div><div class="nm c${o.t}">${D.name}·${TIER_NAME[o.t]}<br><small style="font-weight:600;color:#aab">${D.en}</small></div>${pvHtml(G3on()?G3D.WEAPON_KEY(o.id,o.t):null,'assets/'+D.icon+'.webp')}<div class="ds">伤害 <b>${D.dmg[o.t-1]}</b> · 冷却 ${D.cd[o.t-1]}s<br>${D.desc(o.t)}</div>`}
+      html=`<div class="tg">${T('法器','Weapon')} · ${D.cls==='melee'?T('近战','Melee'):T('法术','Spell')}</div><div class="nm c${o.t}">${wn(D)}<br><small style="font-weight:700">${tn(o.t)}</small></div>${pvHtml(G3on()?G3D.WEAPON_KEY(o.id,o.t):null,'assets/'+D.icon+'.webp')}<div class="ds">${T('伤害','Dmg')} <b>${D.dmg[o.t-1]}</b> · ${T('冷却','CD')} ${D.cd[o.t-1]}s<br>${D.desc(o.t)}</div>`}
     else{const it=ITEMS.find(x=>x.id===o.id);price=iPrice(it);
-      html=`<div class="tg">法宝 Treasure</div><div class="nm c${it.t}">${it.n}<br><small style="font-weight:600;color:#aab">${it.en}</small></div>${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp')}<div class="ds">${modTxt(it.m)}</div>`}
+      html=`<div class="tg">${T('法宝','Treasure')}</div><div class="nm c${it.t}">${T(it.n,it.en)}</div>${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp')}<div class="ds">${modTxt(it.m)}</div>`}
     o.price=price;
     el.className='off t'+o.t+(o.sold?' sold':'')+(o.locked?' locked':'');
     el.innerHTML=html+`<div class="row"><button class="btn buy ${run.ess>=price?'':'grey'}"><i class="orb" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></i> ${price}</button><button class="lk">${o.locked?'🔒':'🔓'}</button></div>`;
@@ -853,15 +870,15 @@ function renderShop(){
   $('#wCount').textContent=`${run.weapons.length}/6`;
   const is=$('#iSlots');is.innerHTML='';const cnt={};run.items.forEach(id=>cnt[id]=(cnt[id]||0)+1);
   Object.keys(cnt).forEach(id=>{const it=ITEMS.find(x=>x.id===id);const d=document.createElement('div');d.className='item t'+it.t;d.innerHTML=`<img src="assets/${it.img}.webp">${cnt[id]>1?'<b>×'+cnt[id]+'</b>':''}`;
-    d.onclick=()=>popup(`${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp',1)}<div class="c${it.t}" style="font-weight:900;font-size:18px">${it.n} ${it.en}</div><div style="margin-top:6px;font-size:13px">${modTxt(it.m)}</div>`,[['OK','btn grey sm',closePop]]);is.appendChild(d)});
+    d.onclick=()=>popup(`${pvHtml(itemKey(it.id),'assets/'+it.img+'.webp',1)}<div class="c${it.t}" style="font-weight:900;font-size:18px">${T(it.n,it.en)}</div><div style="margin-top:6px;font-size:13px">${modTxt(it.m)}</div>`,[['OK','btn grey sm',closePop]]);is.appendChild(d)});
   if(!run.items.length)is.innerHTML='<span style="font-size:12px;color:#667">—</span>';
 }
 function buyOffer(i){
-  const o=run.offers[i];if(o.sold||run.ess<o.price){toast('灵气不足 Not enough essence',900,'#ff8080');return}
+  const o=run.offers[i];if(o.sold||run.ess<o.price){toast(T('灵气不足','Not enough essence'),900,'#ff8080');return}
   if(o.type==='w'){
     if(run.weapons.length>=6){const same=run.weapons.find(w=>w.id===o.id&&w.t===o.t&&w.t<4);
-      if(!same){toast('法器已满 Weapon slots full',1000,'#ff8080');return}
-      same.t++;toast(`合成 ${WEAPONS[o.id].name}·${TIER_NAME[same.t]}`,1000,'#7dff8a')}
+      if(!same){toast(T('法器已满','Weapon slots full'),1000,'#ff8080');return}
+      same.t++;toast(T(`合成 ${WEAPONS[o.id].name}·${TIER_NAME[same.t]}`,`Merged: ${WEAPONS[o.id].en} ${TIER_EN[same.t]}`),1000,'#7dff8a')}
     else run.weapons.push({id:o.id,t:o.t});
   }else{run.items.push(o.id);computeStats()}
   run.ess-=o.price;o.sold=1;o.locked=false;sfx('buy');renderShop();
@@ -869,16 +886,16 @@ function buyOffer(i){
 function weaponMenu(i){
   const w=run.weapons[i],D=WEAPONS[w.id];const sell=Math.round(wPrice(w.id,w.t)*.35);
   const btns=[];
-  if(canMerge(w))btns.push(['⇪ 合成 MERGE','btn green sm',()=>{const j=run.weapons.findIndex((x,k)=>k!==i&&x.id===w.id&&x.t===w.t);run.weapons.splice(j,1);w.t++;sfx('lvl');closePop();renderShop();toast(`${D.name}·${TIER_NAME[w.t]}！`,1000,'#7dff8a')}]);
-  if(run.weapons.length>1)btns.push([`出售 SELL +${sell}`,'btn sm',()=>{run.weapons.splice(i,1);run.ess+=sell;sfx('buy');closePop();renderShop()}]);
-  btns.push(['关闭','btn grey sm',closePop]);
-  popup(`${pvHtml(G3on()?G3D.WEAPON_KEY(w.id,w.t):null,'assets/'+D.icon+'.webp',1)}<div class="c${w.t}" style="font-weight:900;font-size:18px">${D.name}·${TIER_NAME[w.t]} <small>${D.en} ${TIER_EN[w.t]}</small></div>
-   <div style="font-size:13px;margin-top:6px;line-height:1.5">伤害 Dmg <b>${D.dmg[w.t-1]}</b> · 冷却 CD <b>${D.cd[w.t-1]}s</b><br>${D.desc(w.t)}${w.t<4?`<br><small style="color:#9aa">两把同阶可合成更高阶 · Two of the same tier merge into the next tier</small>`:''}</div>`,btns);
+  if(canMerge(w))btns.push([T('⇪ 合成','⇪ Merge'),'btn green sm',()=>{const j=run.weapons.findIndex((x,k)=>k!==i&&x.id===w.id&&x.t===w.t);run.weapons.splice(j,1);w.t++;sfx('lvl');closePop();renderShop();toast(`${wn(D)} · ${tn(w.t)}!`,1000,'#7dff8a')}]);
+  if(run.weapons.length>1)btns.push([T(`出售 +${sell}`,`Sell +${sell}`),'btn sm',()=>{run.weapons.splice(i,1);run.ess+=sell;sfx('buy');closePop();renderShop()}]);
+  btns.push([T('关闭','Close'),'btn grey sm',closePop]);
+  popup(`${pvHtml(G3on()?G3D.WEAPON_KEY(w.id,w.t):null,'assets/'+D.icon+'.webp',1)}<div class="c${w.t}" style="font-weight:900;font-size:18px">${wn(D)} · ${tn(w.t)}</div>
+   <div style="font-size:13px;margin-top:6px;line-height:1.5">${T('伤害','Damage')} <b>${D.dmg[w.t-1]}</b> · ${T('冷却','Cooldown')} <b>${D.cd[w.t-1]}s</b><br>${D.desc(w.t)}${w.t<4?`<br><small style="color:#9aa">${T('两把同阶可合成更高阶','Two of the same tier merge into the next tier')}</small>`:''}</div>`,btns);
 }
 $('#bReroll').onclick=()=>{const c=rerollCost();if(run.ess<c)return;run.ess-=c;run.rerolls++;run.offers=run.offers.filter(o=>o.locked&&!o.sold);genOffers();sfx('buy');renderShop()};
 $('#bGo').onclick=()=>{ac();startWave()};
-$('#bStats').onclick=()=>popup(`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">属性 STATS · Lv ${run.lvl}</div><div class="stats">${statsHtml()}</div>`,[['OK','btn grey sm',closePop]]);
-function statsHtml(){const s=run.st;return Object.keys(STAT_INFO).map(k=>`<span>${STAT_INFO[k][0]} ${STAT_INFO[k][1]}</span><span class="${s[k]<0?'dn':''}">${Math.round(s[k]*10)/10}${STAT_INFO[k][2]}</span>`).join('')}
+$('#bStats').onclick=()=>popup(`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">${T('属性','Stats')} · Lv ${run.lvl}</div><div class="stats">${statsHtml()}</div>`,[['OK','btn grey sm',closePop]]);
+function statsHtml(){const s=run.st;return Object.keys(STAT_INFO).map(k=>`<span>${sn(k)}</span><span class="${s[k]<0?'dn':''}">${Math.round(s[k]*10)/10}${STAT_INFO[k][2]}</span>`).join('')}
 function popup(html,btns){const b=$('#pbox');b.innerHTML=html+'<div class="row"></div>';const r=b.querySelector('.row');btns.forEach(([t,c,f])=>{const e=document.createElement('button');e.className=c;e.innerHTML=t;e.onclick=f;r.appendChild(e)});$('#pop').classList.add('show')}
 function closePop(){$('#pop').classList.remove('show')}
 
@@ -886,16 +903,16 @@ function stageClear(){
   mode='result';$('#hudBtns').classList.remove('show');
   const key=run.chapter+'-'+run.stage;const first=!SAVE.cleared[key];if(first)run.stonesEarned+=30+run.g*10;
   SAVE.cleared[key]=1;SAVE.stones+=run.stonesEarned;save();
-  $('#resTitle').innerHTML='<span style="color:#ffd66b">⚔ 渡劫成功 ⚔</span><br><span style="font-size:18px;color:#fff">STAGE CLEAR</span>';
-  $('#resInfo').innerHTML=`${CHAPTERS[run.chapter].name} ${run.chapter+1}-${run.stage+1}<br>击杀 Kills: <b>${run.kills}</b> · 等级 Lv <b>${run.lvl}</b><br><span class="stones" style="margin-top:8px"><i class="gem"></i>+${run.stonesEarned} 灵石${first?' (首通 First clear!)':''}</span>`;
+  $('#resTitle').innerHTML=`<span style="color:#ffd66b">⚔ ${T('渡劫成功','STAGE CLEAR')} ⚔</span>`;
+  $('#resInfo').innerHTML=`${T(CHAPTERS[run.chapter].name,CHAPTERS[run.chapter].en)} ${run.chapter+1}-${run.stage+1}<br>${T('击杀','Kills')}: <b>${run.kills}</b> · ${T('等级','Level')} <b>${run.lvl}</b><br><span class="stones" style="margin-top:8px"><i class="gem"></i>+${run.stonesEarned} ${T('灵石','Stones')}${first?T(' (首通)',' (First clear!)'):''}</span>`;
   const nx=nextStage();$('#bResNext').style.display=nx?'':'none';
   showOv('scrResult');
 }
 function gameOver(){
   mode='result';$('#hudBtns').classList.remove('show');sfx('roar');
   SAVE.stones+=run.stonesEarned;save();
-  $('#resTitle').innerHTML='<span style="color:#ff6b6b">陨落</span><br><span style="font-size:18px;color:#fff">YOU FELL · Wave '+run.wave+'</span>';
-  $('#resInfo').innerHTML=`击杀 Kills: <b>${run.kills}</b> · 等级 Lv <b>${run.lvl}</b><br><span class="stones" style="margin-top:8px"><i class="gem"></i>+${run.stonesEarned} 灵石</span><br><small style="color:#aab">用灵石修炼变强 · Spend stones in Cultivate</small>`;
+  $('#resTitle').innerHTML=`<span style="color:#ff6b6b">${T('陨落','YOU FELL')}</span><br><span style="font-size:18px;color:#fff">${T('第 '+run.wave+' 波','Wave '+run.wave)}</span>`;
+  $('#resInfo').innerHTML=`${T('击杀','Kills')}: <b>${run.kills}</b> · ${T('等级','Level')} <b>${run.lvl}</b><br><span class="stones" style="margin-top:8px"><i class="gem"></i>+${run.stonesEarned} ${T('灵石','Stones')}</span><br><small style="color:#aab">${T('用灵石修炼变强','Spend stones in Cultivate to grow stronger')}</small>`;
   $('#bResNext').style.display='none';showOv('scrResult');
 }
 function nextStage(){let c=run.chapter,s=run.stage+1;if(s>2){c++;s=0}return c<3?{c,s}:null}
@@ -905,7 +922,8 @@ $('#bResMenu').onclick=()=>{mode='menu';showOv('scrStage');renderStages()};
 function pauseGame(){if(mode!=='play')return;mode='pause';$('#pauseStats').innerHTML=statsHtml();showOv('scrPause')}
 $('#bResume').onclick=()=>{mode='play';showOv(null)};
 $('#bQuit').onclick=()=>{SAVE.stones+=run.stonesEarned;save();mode='menu';$('#hudBtns').classList.remove('show');showOv('scrStage');renderStages()};
-$('#bSfx').onclick=()=>{sfxOn=!sfxOn;SAVE.sfx=sfxOn;save();$('#bSfx').textContent=(sfxOn?'🔊':'🔇')+' 音效 SOUND'};
+$('#bSfx').onclick=()=>{sfxOn=!sfxOn;SAVE.sfx=sfxOn;save();applyLang()};
+$('#bLang').onclick=$('#bLang2').onclick=()=>{sfx('buy');setLang(LANG==='zh'?'en':'zh')};
 
 /* ---------------- MENUS ---------------- */
 function showOv(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show',o.id===id));document.querySelectorAll('.stoneN').forEach(e=>e.textContent=SAVE.stones)}
@@ -916,26 +934,26 @@ $('#bHeroOk').onclick=()=>{renderStages();showOv('scrStage')};
 function renderHeroes(){
   const L=$('#heroList');L.innerHTML='';
   HEROES.forEach(h=>{const c=document.createElement('div');c.className='hcard'+(h.id===selHero?' sel':'');
-    c.innerHTML=(CHon()?`<canvas class="pvc" data-k="${HERO_CH[h.id]}" width="300" height="300" style="width:100%;aspect-ratio:1;display:block"></canvas>`:`<img src="assets/${h.img}.webp">`)+`<div class="n">${h.name}</div><div class="e">${h.en.split('·')[0]}</div>`;
+    c.innerHTML=(CHon()?`<canvas class="pvc" data-k="${HERO_CH[h.id]}" width="300" height="300" style="width:100%;aspect-ratio:1;display:block"></canvas>`:`<img src="assets/${h.img}.webp">`)+`<div class="n">${T(h.name,h.en.split('·')[0].trim())}</div><div class="e">${T(h.en.split('·')[0],h.en.split('·')[1]||'')}</div>`;
     c.onclick=()=>{selHero=h.id;SAVE.hero=h.id;save();renderHeroes()};L.appendChild(c)});
-  const h=HEROES.find(h=>h.id===selHero);$('#heroInfo').innerHTML=`<b style="font-size:17px">${h.name}</b> · ${h.en}<br>${h.txt}`;
+  const h=HEROES.find(h=>h.id===selHero);$('#heroInfo').innerHTML=`<b style="font-size:17px">${T(h.name,h.en.split('·')[0].trim())}</b> · ${T(h.en,h.en.split('·')[1]||'')}<br>${T(h.txt,h.txtEn)}`;
 }
 function stageUnlocked(c,s){if(c===0&&s===0)return true;const p=s>0?(c+'-'+(s-1)):((c-1)+'-2');return!!SAVE.cleared[p]}
 function renderStages(){
   const L=$('#chapList');L.innerHTML='';
   CHAPTERS.forEach((ch,ci)=>{const d=document.createElement('div');d.className='chap';d.style.backgroundImage=`url(assets/${ch.banner}.webp)`;
-    d.innerHTML=`<div class="ct">第${'一二三'[ci]}章 · ${ch.name}<small>Chapter ${ci+1} · ${ch.en}</small></div><div class="stages"></div>`;
+    d.innerHTML=`<div class="ct">${T(`第${'一二三'[ci]}章 · ${ch.name}`,`Chapter ${ci+1} · ${ch.en}`)}<small>${T(ch.en,ch.name)}</small></div><div class="stages"></div>`;
     const S=d.querySelector('.stages');
     ch.stages.forEach((bk,si)=>{const b=BOSSES[bk];const e=document.createElement('div');const un=stageUnlocked(ci,si);
-      e.className='stg'+(un?'':' lock');e.innerHTML=`${SAVE.cleared[ci+'-'+si]?'<span class="clr">★</span>':''}<img src="assets/${b.img}.webp"><div class="sn">${ci+1}-${si+1}${si===2?' 👑':''}</div><div class="bn">${b.name}</div>`;
+      e.className='stg'+(un?'':' lock');e.innerHTML=`${SAVE.cleared[ci+'-'+si]?'<span class="clr">★</span>':''}<img src="assets/${b.img}.webp"><div class="sn">${ci+1}-${si+1}${si===2?' 👑':''}</div><div class="bn">${bn_(b)}</div>`;
       e.onclick=()=>{ac();newRun(ci,si)};S.appendChild(e)});
     L.appendChild(d)});
 }
 function renderCult(){
-  const tot=META.reduce((a,m)=>a+metaLv(m.id),0);$('#realmTxt').innerHTML=`境界 Realm: <b>${REALMS[Math.min(REALMS.length-1,Math.floor(tot/5))]}</b>`;
+  const tot=META.reduce((a,m)=>a+metaLv(m.id),0);{const rl=REALMS[Math.min(REALMS.length-1,Math.floor(tot/5))].split(' ');$('#realmTxt').innerHTML=`${T('境界','Realm')}: <b>${T(rl[0],rl.slice(1).join(' '))}</b>`}
   const L=$('#cultList');L.innerHTML='';
   META.forEach(m=>{const l=metaLv(m.id),c=metaCost(m,l),r=document.createElement('div');r.className='crow';
-    r.innerHTML=`<div class="ci">${m.ic}</div><div class="cx"><b>${m.n}</b><small>${m.d}</small><div class="pips">${Array.from({length:m.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div>`;
+    r.innerHTML=`<div class="ci">${m.ic}</div><div class="cx"><b>${T(m.n,m.en)}</b><small>${T(m.d,m.dEn)}</small><div class="pips">${Array.from({length:m.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div>`;
     const b=document.createElement('button');b.className='btn sm'+(SAVE.stones>=c&&l<m.max?'':' grey');b.innerHTML=l>=m.max?'MAX':`<i class="gem" style="display:inline-block;width:10px;height:10px"></i> ${c}`;
     b.onclick=()=>{if(l>=m.max||SAVE.stones<c)return;SAVE.stones-=c;SAVE.meta[m.id]=l+1;save();sfx('lvl');renderCult();showOv('scrCult')};r.appendChild(b);L.appendChild(r)});
 }
@@ -1134,7 +1152,7 @@ function drawFx(f,add){
     else if(f.k==='lvlup'){cx.save();cx.globalAlpha=k;const g=cx.createLinearGradient(0,f.y-160,0,f.y);g.addColorStop(0,'rgba(120,255,140,0)');g.addColorStop(1,'rgba(120,255,140,.5)');cx.fillStyle=g;cx.fillRect(f.x-26,f.y-160,52,160);cx.restore()}
   }else{
     if(f.k==='pop'&&IMG[f.img]){const p=1-k;drawSprite(FLASH[f.img]||IMG[f.img],f.x,f.y,f.size*(1+p*.35),f.face,{alpha:k*.9,sy:1-p*.3})}
-    else if(f.k==='lvlup'){cx.save();cx.globalAlpha=Math.min(1,k*2);cx.font='900 18px system-ui';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#063';cx.strokeText('突破!',f.x,f.y-90-(1-k)*30);cx.fillStyle='#9dff9d';cx.fillText('突破!',f.x,f.y-90-(1-k)*30);cx.restore()}
+    else if(f.k==='lvlup'){cx.save();cx.globalAlpha=Math.min(1,k*2);cx.font='900 18px system-ui';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#063';const lt_=T('突破!','LEVEL UP!');cx.strokeText(lt_,f.x,f.y-90-(1-k)*30);cx.fillStyle='#9dff9d';cx.fillText(lt_,f.x,f.y-90-(1-k)*30);cx.restore()}
   }
 }
 // beams drawn over
@@ -1164,13 +1182,13 @@ function drawHUD(){
   cx.font='900 15px system-ui';cx.fillStyle='#d6fff0';cx.textAlign='left';cx.fillText(run.ess,L+20,top+53);
   // wave
   const cxw=W-70;cx.textAlign='center';cx.fillStyle='rgba(0,0,0,.5)';rr(cxw-56,top,112,40,8);cx.fill();
-  cx.fillStyle='#ffe7a8';cx.font='800 12px system-ui';cx.fillText(`${run.chapter+1}-${run.stage+1} · 第${run.wave}波`,cxw,top+15);
+  cx.fillStyle='#ffe7a8';cx.font='800 12px system-ui';cx.fillText(`${run.chapter+1}-${run.stage+1} · `+T(`第${run.wave}波`,`Wave ${run.wave}`),cxw,top+15);
   cx.fillStyle='#fff';cx.font='900 17px system-ui';
   cx.fillText(run.isBoss?'BOSS':fmtT(Math.max(0,run.waveDur-run.waveT)),cxw,top+34);
   // boss bar
   if(boss){const bw2=Math.min(W-40,420),bx=(W-bw2)/2,by=top+64;cx.fillStyle='rgba(0,0,0,.65)';rr(bx,by,bw2,16,6);cx.fill();
     const g=cx.createLinearGradient(bx,0,bx+bw2,0);g.addColorStop(0,'#ff3b3b');g.addColorStop(1,'#ffb03b');cx.fillStyle=g;rr(bx+2,by+2,(bw2-4)*clamp(boss.hp/boss.maxHp,0,1),12,5);cx.fill();
-    cx.font='900 13px system-ui';cx.fillStyle='#fff';cx.lineWidth=3;cx.strokeStyle='#000';const t=`👑 ${boss.d.name} ${boss.d.en}${boss.phase===2?' · 狂暴':''}`;cx.strokeText(t,W/2,by-4);cx.fillText(t,W/2,by-4)}
+    cx.font='900 13px system-ui';cx.fillStyle='#fff';cx.lineWidth=3;cx.strokeStyle='#000';const t=`👑 ${bn_(boss.d)}${boss.phase===2?T(' · 狂暴',' · ENRAGED'):''}`;cx.strokeText(t,W/2,by-4);cx.fillText(t,W/2,by-4)}
   // joystick
   if(joy.on){cx.globalAlpha=.5;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(joy.bx,joy.by,60,0,TAU);cx.stroke();cx.fillStyle='#5a8dff';cx.beginPath();cx.arc(joy.x,joy.y,26,0,TAU);cx.fill();cx.globalAlpha=1}
   // hurt vignette
@@ -1211,8 +1229,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 loadAssets(()=>{buildDerived();
-  const lt=$('#loadTxt');const tick=()=>{if(CHon()){lt.textContent='v1.2 · 3D 角色+法器 Full 3D ✓';return}if(G3on()){lt.textContent='加载3D角色 Loading 3D characters… '+Math.round((G3D.charProgress||0)*100)+'%';setTimeout(tick,300);return}if(window.G3D&&G3D.failed){lt.textContent='v1.1 · 2D mode';return}lt.textContent='加载3D法器 Loading 3D weapons… '+Math.round(((window.G3D&&G3D.progress)||0)*100)+'%';setTimeout(tick,300)};tick();$('#titleBg').style.backgroundImage='url(assets/keyart.webp)'});
-$('#bSfx').textContent=(sfxOn?'🔊':'🔇')+' 音效 SOUND';
+  const lt=$('#loadTxt');const tick=()=>{if(CHon()){lt.textContent='v1.3 · '+T('全3D角色与法器 ✓','Full 3D ✓');return}if(G3on()){lt.textContent=T('加载3D角色… ','Loading 3D characters… ')+Math.round((G3D.charProgress||0)*100)+'%';setTimeout(tick,300);return}if(window.G3D&&G3D.failed){lt.textContent='v1.1 · 2D mode';return}lt.textContent=T('加载3D法器… ','Loading 3D weapons… ')+Math.round(((window.G3D&&G3D.progress)||0)*100)+'%';setTimeout(tick,300)};tick();$('#titleBg').style.backgroundImage='url(assets/keyart.webp)'});
+applyLang();
 showOv('scrTitle');requestAnimationFrame(frame);
 // test hook
 window.__game={setZoom:v=>{ZOOM=v},mk:(t,x,y)=>{const e=spawnEnemy(t,x,y,false);enemies.pop();e.spawnIn=0;e.hp*=6;e.maxHp*=6;return e},get run(){return run},get P(){return P},get enemies(){return enemies},newRun,startWave,endWave,get mode(){return mode},set mode(v){mode=v},spawnBoss,openShop};
