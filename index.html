@@ -326,7 +326,7 @@ const WEAPONS={
 const W_IDS=Object.keys(WEAPONS);
 const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage'};
 const ENEMY_CH={jiangshi:'c_zombie',wolf:'c_wolf',skeleton:'c_skeleton',ghost:'c_ghost',imp:'c_imp',brute:'c_purple'};
-const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior'};
+const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior',tribulation:'c_demonwarrior'};
 const CHon=()=>G3on()&&G3D.charsReady&&G3D.charsReady();
 const KINDS={},ARCS={};W_IDS.forEach(k=>{KINDS[k]=WEAPONS[k].kind;ARCS[k]=WEAPONS[k].arc||0});
 const STAT_INFO={maxHp:['生命','Max HP',''],regen:['回春','Regen','/5s'],lifesteal:['吸血','Lifesteal','%'],dmg:['伤害','Damage','%'],melee:['近战','Melee','%'],spell:['法术','Spell','%'],
@@ -373,13 +373,18 @@ const BOSSES={
  implord:{img:'en_imp',name:'魔婴',en:'Imp Lord',size:145,hp:1000,spd:80,pat:['fan','spiral','meteor'],col:'#ff8a3a',sum:'imp'},
  warlord:{img:'en_brute',name:'魔将',en:'Demon Warlord',size:175,hp:1150,spd:58,pat:['charge','slam','radial','summon'],col:'#c58cff',sum:'brute'},
  emperor:{img:'boss_demon',name:'魔帝',en:'Demon Emperor',size:215,hp:1800,spd:66,pat:['charge','meteor','spiral','slam','summon','fan'],col:'#ff4040',sum:'imp',chapter:1},
+ tribulation:{img:'boss_demon',name:'天劫魔尊',en:'Tribulation Demon Lord',size:245,hp:2600,spd:72,pat:['charge','meteor','spiral','slam','summon','radial','fan','teleport','meteor'],col:'#ffd23c',sum:'brute',chapter:1,final:1},
 };
 const CHAPTERS=[
  {name:'青云山',en:'Qingyun Mountains',bg:'bg1',banner:'ch1',enemies:['jiangshi','wolf','skeleton'],stages:['wolfking','jsgeneral','corpseking'],tint:'rgba(20,40,10,.0)'},
  {name:'幽冥沼',en:'Netherworld Marsh',bg:'bg2',banner:'ch2',enemies:['skeleton','ghost','jiangshi','wolf'],stages:['bonegeneral','ghostbride','soulancestor'],tint:'rgba(10,20,40,.18)'},
- {name:'魔域深渊',en:'Demon Abyss',bg:'bg3',banner:'ch3',enemies:['wolf','imp','brute','ghost'],stages:['implord','warlord','emperor'],tint:'rgba(40,0,0,.12)'},
+ {name:'魔域深渊',en:'Demon Abyss',bg:'bg3',banner:'ch3',enemies:['wolf','imp','brute','ghost'],stages:['implord','warlord','emperor','tribulation'],tint:'rgba(40,0,0,.12)'},
 ];
-const WAVES_PER_STAGE=5, WAVE_DUR=[25,32,38,44,0];
+const WAVES_PER_STAGE=5, WAVE_DUR=[60,60,60,60,0], BOSS_LIMIT=300; // boss must die within 5 minutes
+// global stage number 0..9 across all chapters (3 + 3 + 4 = 10 stages)
+const STAGE_OFS=CHAPTERS.map((c,i)=>CHAPTERS.slice(0,i).reduce((a,x)=>a+x.stages.length,0));
+const TOTAL_STAGES=CHAPTERS.reduce((a,c)=>a+c.stages.length,0);
+const gIndex=(c,s)=>STAGE_OFS[c]+s;
 const META=[
  {id:'hp',ic:'❤️',n:'炼体',en:'Body Tempering',d:'+6 生命',dEn:'+6 Max HP',max:10,ap:{maxHp:6}},
  {id:'dmg',ic:'⚔️',n:'剑意',en:'Sword Intent',d:'+3% 伤害',dEn:'+3% Damage',max:10,ap:{dmg:3}},
@@ -411,9 +416,9 @@ function computeStats(){
 }
 
 function newRun(chapter,stage){
-  const g0=chapter*3+stage;
+  const g0=gIndex(chapter,stage);
   run={hero:selHero,chapter,stage,g:g0,wave:0,ess:6*metaLv('ess')+14*g0,xp:0,lvl:1,pend:0,kills:0,
-    weapons:[{id:HEROES.find(h=>h.id===selHero).start,t:1+Math.floor(g0/3)}],items:[],lvlStats:{},rerolls:0,locked:[],offers:[],stonesEarned:0,revives:0,bossDefeated:false};
+    weapons:[{id:HEROES.find(h=>h.id===selHero).start,t:Math.min(4,1+Math.floor(g0/3))}],items:[],lvlStats:{},rerolls:0,locked:[],offers:[],stonesEarned:0,revives:0,bossDefeated:false};
   P={x:ARENA.w/2,y:ARENA.h/2,r:16,hp:100,maxHp:100,inv:0,dashT:0,dashCd:0,dx:0,dy:1,face:1,moving:0,anim:0,regenAcc:0,hurtT:0,trail:[]};
   computeStats();P.hp=P.maxHp;
   initWeapons();cam.x=P.x-W/ZOOM/2;cam.y=P.y-H/ZOOM/2;
@@ -465,8 +470,11 @@ function waveSpawner(dt){
 }
 function spawnBoss(){
   const ch=CHAPTERS[run.chapter],key=ch.stages[run.stage],d=BOSSES[key];
-  const hp=d.hp*(1+0.35*run.g);
-  boss={key,d,x:ARENA.w/2,y:ARENA.h/2-320,hp,maxHp:hp,r:d.size*.26,size:d.size,spd:d.spd,dmg:14*(1+0.3*run.g),
+  // HP = the bigger of a much tougher base and ~a minute of the player's own single-target damage,
+  // so a maxed build can't melt the boss in a couple of hits
+  const base=d.hp*(1+0.4*run.g)*(1.3+0.1*run.g), fit=estDPS()*40*(d.final?1.2:1);
+  const hp=Math.round(Math.max(base,fit));
+  boss={key,d,x:ARENA.w/2,y:ARENA.h/2-320,hp,maxHp:hp,r:d.size*.26,size:d.size,spd:d.spd*(1+run.g*.015),dmg:16*(1+0.32*run.g)*(d.final?1.25:1),
     flash:0,burn:0,burnDps:0,slow:0,slowAmt:0,freeze:0,anim:0,face:1,isBoss:1,act:null,actT:2,pi:0,phase:1,z:0,alpha:1,vx:0,vy:0,kb:{x:0,y:0}};
   if(Math.abs(P.y-boss.y)<200)boss.y=ARENA.h/2+320;
   enemies.push(boss);sfx('roar');cam.shake=14;
@@ -481,12 +489,22 @@ function num(x,y,v,crit,col){nums.push({x:x+rnd(-8,8),y,v:Math.round(v),crit,col
 function toast(t,ms,col){const e=$('#toast');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms||1200)}
 
 /* ---------------- DAMAGE ---------------- */
+// rough single-target damage per second of the current build (used to size boss health)
+function estDPS(){
+  const s=run.st,spd=1+s.atkspd/100,crit=1+Math.min(100,Math.max(0,s.crit))/100;let tot=0;
+  for(const w of run.weapons){const D=WEAPONS[w.id],i=w.t-1;if(!D)continue;
+    const m=Math.max(.1,1+(s.dmg+(D.cls==='melee'?s.melee:s.spell))/100);
+    const hits=D.kind==='soul'||D.kind==='bolt'?D.count[i]:D.kind==='beam'?Math.round((D.dur||.5)/.1):1;
+    tot+=D.dmg[i]*m*crit*hits*spd/D.cd[i]+(D.burn?D.burn[i]*m:0)}
+  return tot;
+}
 function wDamage(w,base){
   const W_=WEAPONS[w.id],s=run.st;let m=1+(s.dmg+(W_.cls==='melee'?s.melee:s.spell))/100;
   let d=base*Math.max(.1,m);const crit=Math.random()*100<s.crit;if(crit)d*=2;return{d,crit};
 }
 function hurtEnemy(e,dmg,crit,opt){
   if(e.dead||e.spawnIn>0)return;
+  if(e.isBoss){dmg=Math.min(dmg,e.maxHp*.022);if(e.phase===2)dmg*=.85}
   e.hp-=dmg;e.flash=.1;e.hurtT=.22;num(e.x,e.y-e.size*.75,dmg,crit,opt&&opt.col);
   if(!e.isBoss&&opt&&opt.kb){e.kb.x+=opt.kb.x;e.kb.y+=opt.kb.y}
   if(opt&&opt.burn){e.burn=3;e.burnDps=Math.max(e.burnDps,opt.burn)}
@@ -911,11 +929,11 @@ function stageClear(){
 function gameOver(){
   mode='result';$('#hudBtns').classList.remove('show');sfx('roar');
   SAVE.stones+=run.stonesEarned;save();
-  $('#resTitle').innerHTML=`<span style="color:#ff6b6b">${T('陨落','YOU FELL')}</span><br><span style="font-size:18px;color:#fff">${T('第 '+run.wave+' 波','Wave '+run.wave)}</span>`;
+  $('#resTitle').innerHTML=run.timeUp?`<span style="color:#ff6b6b">${T('时辰已到','TIME UP')}</span><br><span style="font-size:15px;color:#fff">${T('未能在5分钟内斩杀首领','The boss survived 5 minutes')}</span>`:`<span style="color:#ff6b6b">${T('陨落','YOU FELL')}</span><br><span style="font-size:18px;color:#fff">${T('第 '+run.wave+' 波','Wave '+run.wave)}</span>`;
   $('#resInfo').innerHTML=`${T('击杀','Kills')}: <b>${run.kills}</b> · ${T('等级','Level')} <b>${run.lvl}</b><br><span class="stones" style="margin-top:8px"><i class="gem"></i>+${run.stonesEarned} ${T('灵石','Stones')}</span><br><small style="color:#aab">${T('用灵石修炼变强','Spend stones in Cultivate to grow stronger')}</small>`;
   $('#bResNext').style.display='none';showOv('scrResult');
 }
-function nextStage(){let c=run.chapter,s=run.stage+1;if(s>2){c++;s=0}return c<3?{c,s}:null}
+function nextStage(){let c=run.chapter,s=run.stage+1;if(s>=CHAPTERS[c].stages.length){c++;s=0}return c<CHAPTERS.length?{c,s}:null}
 $('#bResNext').onclick=()=>{const n=nextStage();if(n)newRun(n.c,n.s)};
 $('#bResRetry').onclick=()=>newRun(run.chapter,run.stage);
 $('#bResMenu').onclick=()=>{mode='menu';showOv('scrStage');renderStages()};
@@ -938,14 +956,14 @@ function renderHeroes(){
     c.onclick=()=>{selHero=h.id;SAVE.hero=h.id;save();renderHeroes()};L.appendChild(c)});
   const h=HEROES.find(h=>h.id===selHero);$('#heroInfo').innerHTML=`<b style="font-size:17px">${T(h.name,h.en.split('·')[0].trim())}</b> · ${T(h.en,h.en.split('·')[1]||'')}<br>${T(h.txt,h.txtEn)}`;
 }
-function stageUnlocked(c,s){if(c===0&&s===0)return true;const p=s>0?(c+'-'+(s-1)):((c-1)+'-2');return!!SAVE.cleared[p]}
+function stageUnlocked(c,s){if(c===0&&s===0)return true;const p=s>0?(c+'-'+(s-1)):((c-1)+'-'+(CHAPTERS[c-1].stages.length-1));return!!SAVE.cleared[p]}
 function renderStages(){
   const L=$('#chapList');L.innerHTML='';
   CHAPTERS.forEach((ch,ci)=>{const d=document.createElement('div');d.className='chap';d.style.backgroundImage=`url(assets/${ch.banner}.webp)`;
     d.innerHTML=`<div class="ct">${T(`第${'一二三'[ci]}章 · ${ch.name}`,`Chapter ${ci+1} · ${ch.en}`)}<small>${T(ch.en,ch.name)}</small></div><div class="stages"></div>`;
     const S=d.querySelector('.stages');
     ch.stages.forEach((bk,si)=>{const b=BOSSES[bk];const e=document.createElement('div');const un=stageUnlocked(ci,si);
-      e.className='stg'+(un?'':' lock');e.innerHTML=`${SAVE.cleared[ci+'-'+si]?'<span class="clr">★</span>':''}<img src="assets/${b.img}.webp"><div class="sn">${ci+1}-${si+1}${si===2?' 👑':''}</div><div class="bn">${bn_(b)}</div>`;
+      e.className='stg'+(un?'':' lock');e.innerHTML=`${SAVE.cleared[ci+'-'+si]?'<span class="clr">★</span>':''}<img src="assets/${b.img}.webp"><div class="sn">${gIndex(ci,si)+1}${si===ch.stages.length-1?' 👑':''}</div><div class="bn">${bn_(b)}</div>`;
       e.onclick=()=>{ac();newRun(ci,si)};S.appendChild(e)});
     L.appendChild(d)});
 }
@@ -1184,7 +1202,8 @@ function drawHUD(){
   const cxw=W-70;cx.textAlign='center';cx.fillStyle='rgba(0,0,0,.5)';rr(cxw-56,top,112,40,8);cx.fill();
   cx.fillStyle='#ffe7a8';cx.font='800 12px system-ui';cx.fillText(`${run.chapter+1}-${run.stage+1} · `+T(`第${run.wave}波`,`Wave ${run.wave}`),cxw,top+15);
   cx.fillStyle='#fff';cx.font='900 17px system-ui';
-  cx.fillText(run.isBoss?'BOSS':fmtT(Math.max(0,run.waveDur-run.waveT)),cxw,top+34);
+  if(run.isBoss){const left=Math.max(0,BOSS_LIMIT-run.waveT);cx.fillStyle=left<30?(Math.sin(time*10)>0?'#ff4040':'#ffd0d0'):left<60?'#ff9a6a':'#ffe7a8';cx.fillText('BOSS '+fmtT(left),cxw,top+34)}
+  else cx.fillText(fmtT(Math.max(0,run.waveDur-run.waveT)),cxw,top+34);
   // boss bar
   if(boss){const bw2=Math.min(W-40,420),bx=(W-bw2)/2,by=top+64;cx.fillStyle='rgba(0,0,0,.65)';rr(bx,by,bw2,16,6);cx.fill();
     const g=cx.createLinearGradient(bx,0,bx+bw2,0);g.addColorStop(0,'#ff3b3b');g.addColorStop(1,'#ffb03b');cx.fillStyle=g;rr(bx+2,by+2,(bw2-4)*clamp(boss.hp/boss.maxHp,0,1),12,5);cx.fill();
@@ -1207,6 +1226,8 @@ function update(dt){
     if(hitStop>0){hitStop-=dt;dt*=.15}
     run.waveT+=dt;
     if(!run.isBoss&&run.waveT>=run.waveDur){endWave();return}
+    if(run.isBoss&&!run.bossDefeated){const left=BOSS_LIMIT-run.waveT;if(left<=60&&!run.warn60){run.warn60=1;toast(T('还剩 1 分钟！','1 MINUTE LEFT!'),1600,'#ff9a6a')}if(left<=30&&!run.warn30){run.warn30=1;toast(T('还剩 30 秒！','30 SECONDS!'),1600,'#ff5050');sfx('roar')}
+      if(left<=0){run.timeUp=1;gameOver();return}}
     waveSpawner(dt);updatePlayer(dt);updateWeapons(dt);updateBullets(dt);updateEnemies(dt);
   }
   if(mode==='play'||mode==='between'){
