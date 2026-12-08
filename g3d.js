@@ -10,10 +10,6 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const V3=(a,b,c)=>new THREE.Vector3(a,b,c);
 const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a);
@@ -42,7 +38,7 @@ G.WEAPON_KEY=(id,t)=>id==='flame'&&t>=3?'flame2':id;
 G.ITEM_KEY={seal:'seal',bracer:'bracer',core:'core',pearl:'pearl',taiji:'taiji',altar:'altar',wind:'wind',shell:'shell',fortune:'fortune',revive:'revive',swordheart:'swordheart',demonheart:'demonheart'};
 G.has=k=>!!(G.ready&&BASE[k]);
 
-let R,cam,mScene,fScene,pScene,pCam,composer,bloom,pr=1,W=1,H=1;
+let R,cam,mScene,fScene,pScene,pCam,pr=1,W=1,H=1;
 const BASE={};          // key -> {group (baked, pivoted), geo list}
 const uTime={value:0};
 
@@ -104,9 +100,7 @@ async function init(){
  // preview scene
  pScene=new THREE.Scene();pScene.environment=env;const k2=key.clone();pScene.add(k2,rim.clone(),new THREE.HemisphereLight(0xffffff,0x303040,.6));
  pCam=new THREE.PerspectiveCamera(30,1,.1,20);pCam.position.set(0,.15,3.2);pCam.lookAt(0,0,0);
- composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}));
- composer.addPass(new RenderPass(fScene,cam));
- bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.6,.35,.45);composer.addPass(bloom);composer.addPass(new OutputPass());
+ // (no post-processing: a low-res second pass gives the glow and works on every GPU incl. iPhone Safari)
  resize();addEventListener('resize',resize);
  initParticles();
  // load models
@@ -120,7 +114,7 @@ async function init(){
  R.compile(mScene,cam);
  G.ready=true;if(G.onReady)G.onReady();
 }
-function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);composer.setSize(W,H);bloom.resolution.set(W*pr/2,H*pr/2)}
+function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H,false)}
 
 /* ---------- instances ---------- */
 const rimMat=(col,kind)=>new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(col)},uI:{value:1},uTime},transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -334,12 +328,20 @@ const FX_TRAILS=[];
 G.clearArena=()=>{for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
  for(const [b,I] of bInst){if(I.m)killInstance(I.m);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}if(I.trail)I.trail.dispose()}bInst.clear();
  FX.forEach(f=>fScene.remove(f.m));FX.length=0;pts.length=0;FX_TRAILS.forEach(f=>f.tr.dispose());FX_TRAILS.length=0};
-G._bloom=()=>bloom;G._fs=()=>fScene;
+G._fs=()=>fScene;
 G.drawModels=(ctx,cw,ch,layer)=>{if(!G.ready)return;
  if(layer){for(const I of wInst.values())I.outer.visible=(layer==='back')===!!I.back;for(const I of bInst.values())if(I.m)I.m.outer.visible=layer==='front'}
  R.setRenderTarget(null);R.setClearColor(0x000000,0);R.clear();R.render(mScene,cam);ctx.drawImage(R.domElement,0,0,cw,ch);
  if(layer){for(const I of wInst.values())I.outer.visible=true;for(const I of bInst.values())if(I.m)I.m.outer.visible=true}};
-G.drawFx=(ctx,cw,ch)=>{if(!G.ready)return;R.setClearColor(0x000000,1);composer.render();ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(R.domElement,0,0,cw,ch);ctx.restore()};
+G.drawFx=(ctx,cw,ch)=>{if(!G.ready)return;const um=G._pmat.uniforms.uScale,base=um.value;
+ R.setRenderTarget(null);R.setClearColor(0x000000,1);R.clear();R.render(fScene,cam);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(R.domElement,0,0,cw,ch);
+ // glow: same effects rendered at 1/5 size, stretched back up (bilinear blur) and added on top
+ const D=5,gw=Math.max(8,Math.round(W/D)),gh=Math.max(8,Math.round(H/D)),cv=R.domElement;
+ um.value=base/D*1.8;R.setScissorTest(true);R.setViewport(0,0,gw,gh);R.setScissor(0,0,gw,gh);R.clear();R.render(fScene,cam);
+ R.setScissorTest(false);R.setViewport(0,0,W,H);um.value=base;
+ ctx.imageSmoothingEnabled=true;ctx.globalAlpha=.7;const sw=gw*pr,sh=gh*pr;ctx.drawImage(cv,0,cv.height-sh,sw,sh,0,0,cw,ch);
+ ctx.globalAlpha=.35;ctx.drawImage(cv,0,cv.height-sh,sw,sh,-cw*.02,-ch*.02,cw*1.04,ch*1.04);ctx.restore()};
 
 /* ---------- 3D previews for shop / popups ---------- */
 const PV={};
@@ -578,7 +580,7 @@ function targetPose(I,A,t){const p=newPose();const C=I.base,o=C.o;const sp=A.spe
  return p}
 
 G.charsReady=()=>charsReady;
-G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();bloom.resolution.set(W/4,H/4);console.log('G3D: low quality mode')};
+G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};
 G.hasChar=k=>!!G.CHARS[k];
 G.syncChars=(S)=>{
  if(!charsReady)return;const seen=new Set();const dt=S.dt||.016;

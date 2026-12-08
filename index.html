@@ -435,12 +435,23 @@ function startWave(){
   mode='play';showOv(null);$('#hudBtns').classList.add('show');
   const ch=CHAPTERS[run.chapter];
   if(run.isBoss){const b=BOSSES[ch.stages[run.stage]];toast(`⚠ ${bn_(b)} ⚠`,2200,'#ff6b6b');setTimeout(()=>{if(mode==='play'||mode==='pause')spawnBoss()},1400);}
-  else toast(T(`第 ${run.wave} 波`,`WAVE ${run.wave}`),1400);
+  const pw=measurePower();
+  if(!run.isBoss){if(pw.hp>=1.25)toast(T(`第 ${run.wave} 波 · 妖魔感应到你的力量 ×${pw.hp.toFixed(1)}`,`WAVE ${run.wave} · Demons sense your power ×${pw.hp.toFixed(1)}`),1800,'#ffb070');
+    else toast(T(`第 ${run.wave} 波`,`WAVE ${run.wave}`),1400)}
 }
 
 /* ---------------- SPAWNING ---------------- */
-function scaleHp(){return (1+0.3*run.g)*(1+0.26*(run.wave-1))}
-function scaleDmg(){return (1+0.14*run.g)*(1+0.12*(run.wave-1))}
+function scaleHp(){return (1+0.4*run.g)*(1+(run.g===0?0.26:0.3)*(run.wave-1))*((run.pow&&run.pow.hp)||1)}
+function scaleDmg(){return (1+0.18*run.g)*(1+0.13*(run.wave-1))*((run.pow&&run.pow.dmg)||1)}
+// adaptive difficulty: monsters grow with the player's real power (build DPS, cultivation, survivability)
+function measurePower(){
+  const w=Math.max(1,run.wave),exp=14*(1+0.35*run.g)*(1+0.3*(w-1));
+  const ratio=estDPS()/exp,metaTot=META.reduce((a,m)=>a+metaLv(m.id),0);
+  let hp=Math.min(4.5,Math.max(1,Math.pow(Math.max(ratio,0.01)/1.15,0.55)))*(1+0.025*metaTot);
+  const tank=1+Math.max(0,P.maxHp-100)/400+Math.max(0,run.st.armor)*.03;
+  const dmg=(1+0.22*(hp-1))*tank*(run.g===0&&run.wave<=2?.85:1);
+  run.pow={hp,dmg,extra:Math.floor((hp-1)*1.6),elite:Math.min(.2,(hp-1)*.05)};
+  return run.pow}
 function queueSpawn(type,x,y,elite){teles.push({x,y,t:0,dur:.85,type,elite});}
 function spawnEnemy(type,x,y,elite){
   const d=ENEMY[type];const hp=d.hp*scaleHp()*(elite?7:1);
@@ -455,18 +466,18 @@ function randEdgePoint(minD){
 function waveSpawner(dt){
   run.spawnT-=dt;if(run.spawnT>0)return;
   const ch=CHAPTERS[run.chapter],w=run.wave;
-  const interval=Math.max(.55,(run.isBoss?3.2:1.75)-w*.17-run.g*.05);
+  const interval=Math.max(.45,(run.isBoss?3.0:1.65)-w*.17-run.g*.05);
   run.spawnT=interval;
   if(enemies.length+teles.length>(run.isBoss?40:(CHon()?110:150)))return;
   const pool=ch.enemies.slice(0,Math.min(ch.enemies.length,1+Math.ceil(w*0.7)));
-  let n=run.isBoss?2:1+Math.floor(w*.8+run.g*.4+run.waveT/15);
+  let n=run.isBoss?2:1+Math.floor(w*.8+run.g*.4+run.waveT/15)+((run.pow&&run.pow.extra)||0);
   const group=Math.random()<.35;const c=randEdgePoint(240);
   for(let i=0;i<n;i++){
     let type=pick(pool);if(type==='brute'&&Math.random()<.7)type=pool[0];
     const p=group?{x:clamp(c.x+rnd(-70,70),40,ARENA.w-40),y:clamp(c.y+rnd(-70,70),40,ARENA.h-40)}:randEdgePoint(220);
     queueSpawn(type,p.x,p.y,false);
   }
-  if(!run.isBoss&&w>=3&&Math.random()<0.05+run.g*.01){const p=randEdgePoint(300);queueSpawn(pick(pool),p.x,p.y,true)}
+  if(!run.isBoss&&w>=2&&Math.random()<0.08+run.g*.015+((run.pow&&run.pow.elite)||0)){const p=randEdgePoint(300);queueSpawn(pick(pool),p.x,p.y,true)}
 }
 function spawnBoss(){
   const ch=CHAPTERS[run.chapter],key=ch.stages[run.stage],d=BOSSES[key];
