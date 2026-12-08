@@ -493,7 +493,7 @@ const CH_OPTS={
  c_skeleton:{weapon:'R'},
  c_skking:{weapon:'L',staff:1,backZ:-.05},
  c_demonwarrior:{weapon:'R',reach:.13,backZ:-.05},
- c_zombie:{hop:1},c_wolf:{},c_imp:{reach:.1},c_purple:{weapon:'R',reach:.13},c_emperor:{reach:.14},
+ c_zombie:{hop:1},c_wolf:{beast:1},c_imp:{reach:.1},c_purple:{weapon:'R',reach:.13},c_emperor:{reach:.14},
  c_ghost:{ghost:1},
  c_monk:{monk:1,reach:.12},
 };
@@ -697,6 +697,7 @@ function targetPose(I,A,t){const p=newPose();const C=I.base,o=C.o;const sp=A.spe
  else if(act==='charge'){run(t*18);p.spRx=.5;p.hdRx=-.25;const a=wL?p.aL:p.aR;a.fwd=1.2;a.el=.3;a.wr=.3;p.aim=.8}
  else if(act==='dash'){p.spRx=.55;p.hdRx=-.3;p.aR.fwd=p.aL.fwd=-.9;p.aR.el=p.aL.el=.3;p.lR.fwd=.8;p.lL.fwd=-.7;p.lR.kn=.6;p.lL.kn=.9;p.aim=.5}
  if(o.monk)monkPose(p,A,t,mv);
+ if(o.beast)beastPose(p,A,t,mv);
  if(A.hurt>0){const h=Math.min(1,A.hurt*4);p.spRx-=.3*h;p.hdRx-=.35*h;p.hdRz+=.25*h*(I.seed>.5?1:-1);p.aR.out+=.4*h;p.aL.out+=.4*h}
  return p}
 
@@ -735,6 +736,24 @@ function monkPose(p,A,t,mv){const act=A.act,k=A.actK||0;
   L.fwd=.4+.7*a-.3*f;L.el=1.6*a*(1-f)+.25*f;L.out=-.3*a+1.45*f*(1-r)+.14*r;L.wr=-.5*a+.6*f;
   p.spRy=-.35*a+.55*f*(1-r);p.hdRy=.25*f*(1-r);p.lL.fwd=.2*f*(1-r);p.lR.kn=.15*f}
  if(keep){Object.assign(p.lR,keep[0]);Object.assign(p.lL,keep[1]);p.hipY=keep[2];p.hipRy=keep[3]}
+}
+
+/* ---- wolf king: predator body language (hunched prowl, claw rakes, pounce, howl) ---- */
+function beastPose(p,A,t,mv){const act=A.act,k=A.actK||0,R=p.aR,L=p.aL;
+ if(!act){p.spRx+=.22;p.hdRx-=.12;for(const [a,s] of [[R,1],[L,-1]]){a.out=.35;a.el=Math.max(a.el,.9);a.fwd+=.25;a.wr=.5}
+  if(!mv){const b=Math.sin(t*2.6);p.spRx+=.04*b;p.hipY=-.02;p.lR.kn=p.lL.kn=.35;p.lR.out=p.lL.out=.12}return}
+ if(act==='windup'){p.spRx=.55;p.hdRx=-.35;p.hipY=-.06;p.lR.kn=p.lL.kn=1.0;p.lR.fwd=.55;p.lL.fwd=-.35;for(const a of [R,L]){a.fwd=-.6;a.el=1.1;a.out=.45;a.wr=.6}}
+ else if(act==='charge'){p.spRx=.75;p.hdRx=-.5;for(const a of [R,L]){a.fwd=1.5;a.el=.25;a.out=.3;a.wr=-.6}}
+ else if(act==='crouch'){p.spRx=.65;p.hdRx=-.45;p.hipY=-.09;p.lR.kn=p.lL.kn=1.35;p.lR.fwd=p.lL.fwd=.75;p.lR.out=p.lL.out=.2;for(const a of [R,L]){a.fwd=-.35;a.el=1.3;a.out=.5;a.wr=.7}}
+ else if(act==='air'){p.spRx=.35;p.hdRx=-.3;p.lR.kn=p.lL.kn=1.5;p.lR.fwd=p.lL.fwd=1.0;for(const a of [R,L]){a.fwd=2.2;a.el=.5;a.out=.55;a.wr=-.8}}
+ else if(act==='smash'){p.spRx=.85;p.hdRx=-.2;p.hipY=-.1;p.lR.kn=p.lL.kn=1.4;p.lR.fwd=.85;p.lL.fwd=.3;p.lR.out=p.lL.out=.3;for(const a of [R,L]){a.fwd=1.0;a.el=.2;a.out=.35;a.wr=.4}}
+ else if(act==='swing'){ // alternating claw rake: cock high, rip down & across
+  const left=(Math.floor((A.actK||0)*0)+(A.side||0))%2,w=Math.min(1,k/.3),st=Math.max(0,Math.min(1,(k-.3)/.35));const a=R,o=L;
+  a.fwd=.4+2.4*w-2.6*st;a.el=1.6*w*(1-st)+.25*st;a.out=.6*w-.35*st;a.wr=-.6*w+1.2*st;a.tw=-.4*st;
+  o.fwd=.6;o.el=1.3;o.out=.4;p.spRy=.55*w-.9*st;p.spRx=.15+.45*st;p.hdRx=-.2*w+.1*st;p.hdRy=-.2*w+.3*st;p.lR.fwd=.45*st;p.lR.kn=.4+.4*st;p.lL.fwd=-.3*st}
+ else if(act==='raise'){ // howl at the sky
+  const u=Math.min(1,k*2.5);p.hdRx=-.75*u;p.spRx=-.32*u;p.hipY=-.02*u;for(const a of [R,L]){a.fwd=.2+.3*u;a.el=.6;a.out=.25+.9*u;a.wr=.6}p.lR.out=p.lL.out=.25*u;p.lR.kn=p.lL.kn=.3*u}
+ else if(act==='cast'){p.spRx=.3;p.hdRx=-.35;R.fwd=1.3;R.el=.4;R.out=.2;R.wr=-.4;L.fwd=-.3;L.el=1.2;L.out=.4}
 }
 
 G.charsReady=()=>charsReady;
