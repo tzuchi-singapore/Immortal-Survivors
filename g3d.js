@@ -26,19 +26,19 @@ const SPEC={
  spear:   {file:'spear',wide:2.0,   tip:[.48,.98,0],  grip:[-.20,.30,0],face:[0,0,1], s:64, col:0xffcf60, el:'metal'},
  banner:  {file:'banner',glow:.45,  tip:[-.18,.98,0], grip:[-.18,.30,0],face:[0,0,1], s:56, col:0xb36bff, el:'soul', wave:'flag'},
  bagua:   {img:'w_bagua3d',tipDeg:0,grip:.5,metal:.75,glow:.4,   tip:[.5,.5,0],    grip:[0,.5,0],    face:[0,0,1], s:40, col:0xffd76a, el:'light'},
- firespear:{img:'w_firespear',tipDeg:-45,grip:.3,s:84,col:0xff6a2a,el:'fire'},
- frosthalberd:{img:'w_frosthalberd',tipDeg:-45,grip:.3,s:84,col:0x9fe8ff,el:'ice'},
- javelin:{img:'w_javelin',tipDeg:-45,grip:.35,s:76,col:0xffd23c,el:'thunder'},
- soulbell:{img:'w_soulbell',tipDeg:-90,grip:.5,s:44,col:0xb36bff,el:'soul'},
- vajra:{img:'w_vajra',tipDeg:-90,grip:.35,s:56,col:0xffd23c,el:'light',metal:.8},
- gbell:{img:'w_gbell',tipDeg:-90,grip:.5,s:44,col:0xffcf4a,el:'light',metal:.8},
+ firespear:{file:'firespear',tip:[.5,.97,0],grip:[-.2,.29,0],face:[0,0,1],s:64,wide:1.6,col:0xff6a2a,el:'fire'},
+ frosthalberd:{file:'frosthalberd',tip:[.49,1,0],grip:[-.2,.3,0],face:[0,0,1],s:64,wide:1.6,col:0x9fe8ff,el:'ice'},
+ javelin:{file:'javelin',tip:[.467,1,-.28],grip:[-.145,.35,.084],face:[.51,0,.86],s:58,wide:1.6,col:0xffd23c,el:'thunder'},
+ soulbell:{file:'soulbell',tip:[0,1,0],grip:[0,.55,0],face:[0,0,1],s:48,col:0xb36bff,el:'soul',swingBell:1},
+ vajra:{file:'vajra',tip:[0,1,0],grip:[0,.32,0],face:[0,0,1],s:54,wide:1.15,col:0xffd23c,el:'light'},
+ gbell:{file:'gbell',tip:[0,1,0],grip:[0,.6,0],face:[0,0,1],s:44,col:0xffcf4a,el:'light',swingBell:1},
  palm:{img:'w_palm',tipDeg:-90,grip:.5,s:46,col:0xffcf4a,el:'light',fx:1},
  mantra:{img:'w_mantra',tipDeg:0,grip:.5,s:40,col:0xffd76a,el:'light',fx:1},
  dragonsoul:{img:'w_dragon',tipDeg:0,grip:.5,s:58,col:0x4fb8ff,el:'water',fx:1},
  swordqi:{img:'w_qi',tipDeg:0,grip:.5,s:52,col:0x7fe8ff,el:'wind',fx:1},
  swordrain:{file:'dagger',tip:[0,.02,0],grip:[0,.70,0],face:[0,0,1],s:46,col:0xcfefff,el:'metal',wide:1.4},
  gourd:{file:'revive',tip:[0,1,0],grip:[0,.5,0],face:[0,0,1],s:46,col:0x8a5cff,el:'soul'},
- beads:{beads:1,col:0xffb060,el:'light'},
+ beads:{beads:1,file:'beads',tip:[.45,.1,0],grip:[0,.1,0],face:[0,1,0],s:40,col:0xffb060,el:'light'},
  talisman:{file:'talisman',glow:.6,tip:[0,1,0],      grip:[0,.5,0],    face:[0,0,1], s:36, col:0xffe55c, el:'thunder', wave:'paper'},
  flysword:{file:'dagger',  tip:[0,.02,0],    grip:[0,.70,0],   face:[0,0,1], s:44, col:0xbfefff, el:'metal'},
  flyone:  {file:'dagger',wide:1.8,  tip:[0,.02,0],    grip:[0,.70,0],   face:[0,0,1], s:42, col:0xbfefff, el:'metal', split:1},
@@ -124,11 +124,12 @@ async function init(){
  initParticles();
  // load models
  const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
- const files=[...new Set(Object.values(SPEC).map(s=>s.file))];let done=0;const raw={};
+ const files=[...new Set(Object.values(SPEC).map(s=>s.file).filter(Boolean))];let done=0;const raw={};
  await Promise.all(files.map(f=>fetch('models/'+f+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>L.parseAsync(t,'models/')).then(g=>{raw[f]=bakeScene(g.scene);G.progress=++done/files.length}).catch(e=>{console.warn('model',f,e)})));
  for(const k in SPEC){const s=SPEC[k];let grp=raw[s.file];if(!grp)continue;if(s.split)grp=splitMiddle(grp);
   if(s.wave){grp=grp.clone();grp.children.forEach(m=>{m.material=m.material.clone();injectWave(m.material,s.wave)})}
-  BASE[k]={grp,spec:s,basis:basisFor(s)}}
+  try{BASE[k]={grp,spec:s,basis:basisFor(s)}}catch(e){console.warn('spec',k,e)}}
+ if(raw.beads){try{BEAD=extractBeads(raw.beads)}catch(e){console.warn('beads',e)}}
  // warm-up compile
  R.compile(mScene,cam);
  G.ready=true;if(G.onReady)G.onReady();
@@ -154,11 +155,24 @@ function makeBillboard(key,s,withGlow){
    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`uniform sampler2D uTex;uniform vec3 uCol;uniform float uI;varying vec2 vUv;void main(){float a=texture2D(uTex,vUv).a;gl_FragColor=vec4(uCol*a*a*uI*.3,1.0);}`}));
   go.add(sp);fScene.add(go);inst.glow=go;inst.glowMat=sp.material}
  return inst}
+let BEAD=null;
+function extractBeads(grp){ // cut one round bead + the guru bead/tassel out of Daniel's Tripo mala
+ const mesh=grp.children[0],g=mesh.geometry,P=g.attributes.position,idx=g.index.array,v=new THREE.Vector3();
+ let c=V3(0,.1,-.39);for(let it=0;it<3;it++){const s=V3(0,0,0);let n=0;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(v.distanceTo(c)<.1){s.add(v);n++}}if(n)c=s.multiplyScalar(1/n)}
+ let rad=0;const sel=(test)=>{const keep=[];for(let t=0;t<idx.length;t+=3){let ok=true;for(let j=0;j<3;j++){v.fromBufferAttribute(P,idx[t+j]);if(!test(v)){ok=false;break}}if(ok)keep.push(idx[t],idx[t+1],idx[t+2])}return keep};
+ const k1=sel(p=>p.distanceTo(c)<.105);for(const i of k1){v.fromBufferAttribute(P,i);rad=Math.max(rad,v.distanceTo(c))}
+ const mk=(keep,cen,sc)=>{const gg=g.clone();gg.setIndex(keep);gg.translate(-cen.x,-cen.y,-cen.z);gg.scale(sc,sc,sc);return gg};
+ const bead=mk(k1,c,1/Math.max(.05,rad));
+ const k2=sel(p=>p.z>.29);const bb=new THREE.Box3();for(const i of k2){v.fromBufferAttribute(P,i);bb.expandByPoint(v)}const cc=bb.getCenter(V3());
+ const guru=mk(k2,V3(cc.x,cc.y,bb.min.z+.1),1/Math.max(.05,rad));guru.rotateX(Math.PI/2);
+ return{bead,guru,mat:mesh.material}}
 function makeBeads(s){const outer=new THREE.Group();const beads=[];const wood=new THREE.MeshPhysicalMaterial({color:0x5a2210,roughness:.28,metalness:0,clearcoat:1,clearcoatRoughness:.15,emissive:new THREE.Color(0)});
  const gold=new THREE.MeshStandardMaterial({color:0xffc24a,metalness:1,roughness:.25,emissive:new THREE.Color(0)});const geo=new THREE.SphereGeometry(1,20,14);
- for(let i=0;i<8;i++){const m=new THREE.Mesh(geo,i===0?gold:wood);m.visible=false;outer.add(m);beads.push(m)}mScene.add(outer);
+ let mats=[wood,gold];if(BEAD){const wm=BEAD.mat.clone();wm.emissive=new THREE.Color(0);wm.roughness=.35;mats=[wm];
+  for(let i=0;i<8;i++){const m=new THREE.Mesh(i===0?BEAD.guru:BEAD.bead,wm);m.visible=false;outer.add(m);beads.push(m)}}
+ else for(let i=0;i<8;i++){const m=new THREE.Mesh(geo,i===0?gold:wood);m.visible=false;outer.add(m);beads.push(m)}mScene.add(outer);
  const glow=new THREE.Group();const gs=[];for(let i=0;i<8;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:new THREE.Color(0xffb060).multiplyScalar(1.1),blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));sp.visible=false;glow.add(sp);gs.push(sp)}fScene.add(glow);
- return{key:'beads',spec:s,outer,beads,glowSprites:gs,glow,glowMat:{uniforms:{uI:{value:1}}},mats:[wood,gold],len:20,isBeads:1}}
+ return{key:'beads',spec:s,outer,beads,glowSprites:gs,glow,glowMat:{uniforms:{uI:{value:1}}},mats,len:20,isBeads:1}}
 function makeInstance(key,withGlow){
  const sp0=SPEC[key];if(sp0&&sp0.img)return makeBillboard(key,sp0,withGlow);if(sp0&&sp0.beads)return makeBeads(sp0);
  const b=BASE[key];if(!b)return null;const s=b.spec;
@@ -317,11 +331,22 @@ function frameImpl(S){
    else{x-=Math.cos(ang)*16;y-=Math.sin(ang)*16}
   }else if(kind==='smash'){
    if(w.swing>0){const k=1-w.swing/.32;const up=k<.45?k/.45:1-(k-.45)/.55;ang=w.swDir-Math.PI/2*(1-k);const d=20+30*k;x=P.x+Math.cos(w.swDir)*d;y=P.y-24+Math.sin(w.swDir)*d-up*46;sc*=1.15}
-   else{ang=-Math.PI/2+Math.sin(S.time*2+i)*.1;y+=Math.sin(S.time*2.4+i)*3}
+   else{ang=-Math.PI/2+Math.sin(S.time*2+i)*.1;y+=Math.sin(S.time*2.4+i)*3;tw=S.time*1.4}
   }else if(kind==='orbit'){
    if(I.isBeads){const bs=w.beads||[];I.beads.forEach((m,k)=>{const b=bs[k];m.visible=!!b;I.glowSprites[k].visible=!!b;if(!b)return;const sz=k===0?7.5:6.5;m.position.set(b.x,-b.y,b.y+6);m.scale.setScalar(sz);m.rotation.set(S.time*3,b.a,0);
      I.glowSprites[k].position.set(b.x,-b.y,0);I.glowSprites[k].scale.setScalar(26+4*Math.sin(S.time*8+k));if(Math.random()<.12)G.particle(b.x,b.y,k?'#ffb060':'#ffe58a',rnd(-10,10),rnd(-10,10),.35,2.2,{drag:2})});
     return}
+  }else if((kind==='pulse'||kind==='gbell')&&!I.bill){ // real hanging bell: damped pendulum about the handle, kicked when it rings
+   if(I.sw===undefined){I.sw=0;I.sv=0;I.ls=0}
+   if(w.swing>I.ls+.05){I.sv+=(kind==='gbell'?7:10)*(Math.random()<.5?1:-1);I.tw2=1}I.ls=w.swing;
+   const om=kind==='gbell'?6.5:8.5,ze=.09,drive=Math.sin(S.time*1.7+i)*5;
+   for(let q=0;q<3;q++){const h=dt/3;I.sv+=(-om*om*I.sw-2*ze*om*I.sv+drive)*h;I.sw+=I.sv*h}I.sw=Math.max(-1.2,Math.min(1.2,I.sw));
+   ang=-Math.PI/2+I.sw;tw=Math.sin(S.time*.9+i)*.5;y+=Math.sin(S.time*2.1+i)*2.5-6;
+   if(w.swing>0){const k=1-w.swing/.4;sc*=1+.12*Math.sin(Math.min(1,k)*Math.PI)}
+   if(Math.abs(I.sv)>3&&Math.random()<.35){const tx=x+Math.cos(ang+Math.PI)*I.len*.6,ty=y+Math.sin(ang+Math.PI)*I.len*.6;G.particle(tx,ty,kind==='gbell'?'#ffe08a':'#c58cff',rnd(-30,30),rnd(-10,30),.45,rnd(2,4),{drag:2,hdr:2})}
+  }else if(kind==='javelin'){ // poised over the shoulder, hurled, then re-forged in the hand
+   ang=(w.hasT?w.dir:0)-.25*Math.cos(w.hasT?w.dir:0)*0;y-=14+Math.sin(S.time*2.6+i)*2.5;tw=.35+S.time*.6;
+   if(w.swing>0){const k=1-w.swing/.25;if(k<.35){const e=k/.35;x-=Math.cos(ang)*18*e;y-=Math.sin(ang)*18*e;tw+=e*2}else{sc*=k<.7?0:(k-.7)/.3}}
   }else if(kind==='pulse'||kind==='gbell'||kind==='palm'||kind==='mantra'||kind==='dragon'||kind==='qi'||kind==='vortex'||kind==='rain'){
    ang=(SPEC[key]&&SPEC[key].tipDeg===0)?(w.hasT?w.dir:S.time*.5+i):-Math.PI/2+Math.sin(S.time*1.8+i)*.12;y+=Math.sin(S.time*2.4+i)*3;
    if(w.swing>0){const k=1-w.swing/.35;sc*=1+.35*Math.sin(Math.min(1,k)*Math.PI);if(kind==='pulse')ang+=Math.sin(k*40)*.4*(1-k)}
@@ -406,9 +431,19 @@ function vortexMat(){return new THREE.ShaderMaterial({uniforms:{uR:{value:0},uA:
   float arms=.5+.5*sin(a*3.+r*9.-t*7.);float ring=smoothstep(1.,.75,r)*smoothstep(.0,.25,r);float core=exp(-r*r*12.);
   vec3 c=mix(vec3(.45,.25,1.),vec3(.9,.8,1.),arms*arms)*arms*ring*1.1+vec3(.7,.5,1.)*core*1.2;gl_FragColor=vec4(c*uA,1.);}`})}
 let bellMesh=null;
-G.bell=(x,y,k,on)=>{if(!G.ready)return;if(!bellMesh){bellMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('w_gbell',0xffd27a));bellMesh.frustumCulled=false;fScene.add(bellMesh)}
+let bell3=null,bellOn=false,bellT0=0;
+G.bell=(x,y,k,on)=>{if(!G.ready)return;
+ if(BASE.gbell){ // Daniel's golden temple bell drops over the hero as a translucent golden shell
+  if(!bell3){const b=BASE.gbell;
+   const solid=new THREE.Group();solid.rotation.order='YXZ';const m1=b.grp.clone();const mats=[];m1.children.forEach(c=>{const mm=c.material.clone();mm.transparent=true;mm.opacity=.4;mm.depthWrite=false;mm.side=THREE.FrontSide;mm.emissive=new THREE.Color(0xffb020);mm.emissiveIntensity=.25;c.material=mm;mats.push(mm)});solid.add(m1);mScene.add(solid);
+   const rim=new THREE.Group();rim.rotation.order='YXZ';const m2=b.grp.clone();const mat=rimMat(0xffc040);m2.children.forEach(c=>c.material=mat);rim.add(m2);fScene.add(rim);bell3={solid,rim,mat,mats}}
+  const on2=on;bell3.solid.visible=bell3.rim.visible=on2;if(!on){bellOn=false;return}if(!bellOn){bellOn=true;bellT0=performance.now()}
+  const el=(performance.now()-bellT0)/1000;const d=Math.min(1,el/.28);const drop=(1-d*d)*170;const land=el>.28?Math.exp(-(el-.28)*9)*Math.sin((el-.28)*38)*.06:0;
+  const sc=112*(1+land);for(const g of [bell3.solid,bell3.rim]){g.position.set(x,-(y+8)+drop,y+60);g.scale.set(sc*(1-land*.5),sc,sc*(1-land*.5));g.rotation.set(.3,el*.6,0)}
+  const fade=Math.min(1,k*4);bell3.mats.forEach(m=>{m.opacity=.42*fade;m.emissiveIntensity=.2+.6*Math.max(0,1-el*2.5)});bell3.mat.uniforms.uI.value=(.22+.05*Math.sin(el*9)+.35*Math.max(0,1-el*3))*fade;
+  if(bellMesh)bellMesh.visible=false;if(Math.random()<.25){const a=rnd(0,TAU);G.particle(x+Math.cos(a)*50,y-rnd(0,90),'#ffe08a',0,-rnd(10,40),.6,rnd(2,3.5),{drag:1})}return}if(!bellMesh){bellMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('w_gbell',0xffd27a));bellMesh.frustumCulled=false;fScene.add(bellMesh)}
  bellMesh.visible=on;if(!on)return;const s=130*(1+.05*Math.sin(k*30));bellMesh.position.set(x,-(y-30),0);bellMesh.scale.set(s,s,1);bellMesh.material.uniforms.uA.value=.55*Math.min(1,k*6)};
-G.clearArena=()=>{if(bellMesh)bellMesh.visible=false;for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
+G.clearArena=()=>{if(bellMesh)bellMesh.visible=false;if(bell3){bell3.solid.visible=bell3.rim.visible=false}bellOn=false;for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
  for(const [b,I] of bInst){if(I.m)killInstance(I.m);if(I.f)fScene.remove(I.f);if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}if(I.trail)I.trail.dispose()}bInst.clear();
  FX.forEach(f=>fScene.remove(f.m));FX.length=0;pts.length=0;FX_TRAILS.forEach(f=>f.tr.dispose());FX_TRAILS.length=0};
 G._fs=()=>fScene;
@@ -460,6 +495,7 @@ const CH_OPTS={
  c_demonwarrior:{weapon:'R',reach:.13,backZ:-.05},
  c_zombie:{hop:1},c_wolf:{},c_imp:{reach:.1},c_purple:{weapon:'R',reach:.13},c_emperor:{reach:.14},
  c_ghost:{ghost:1},
+ c_monk:{monk:1,reach:.12},
 };
 G.CHARS={};let charsReady=false;
 const DRIVEN=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Tail1','Tail2','Tail3'];
@@ -660,8 +696,46 @@ function targetPose(I,A,t){const p=newPose();const C=I.base,o=C.o;const sp=A.spe
  else if(act==='windup'){p.spRx=-.2;p.lR.kn=p.lL.kn=.5;p.lR.fwd=.3;p.lL.fwd=-.35;p.hipY=-.04;const a=wL?p.aL:p.aR;a.fwd=2.7;a.el=1.1;a.wr=-.6;(wL?p.aR:p.aL).fwd=.6;p.aim=1}
  else if(act==='charge'){run(t*18);p.spRx=.5;p.hdRx=-.25;const a=wL?p.aL:p.aR;a.fwd=1.2;a.el=.3;a.wr=.3;p.aim=.8}
  else if(act==='dash'){p.spRx=.55;p.hdRx=-.3;p.aR.fwd=p.aL.fwd=-.9;p.aR.el=p.aL.el=.3;p.lR.fwd=.8;p.lL.fwd=-.7;p.lR.kn=.6;p.lL.kn=.9;p.aim=.5}
+ if(o.monk)monkPose(p,A,t,mv);
  if(A.hurt>0){const h=Math.min(1,A.hurt*4);p.spRx-=.3*h;p.hdRx-=.35*h;p.hdRz+=.25*h*(I.seed>.5?1:-1);p.aR.out+=.4*h;p.aL.out+=.4*h}
  return p}
+
+/* ---- 慧觉 monk: unarmed martial body language (prayer hand, palm strikes, horse stance) ---- */
+const sm01=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function prayR(p,t,bob){p.aR.fwd=.62+bob;p.aR.el=1.95;p.aR.out=-.12;p.aR.tw=.35;p.aR.wr=.15}
+function monkPose(p,A,t,mv){const act=A.act,k=A.actK||0;
+ if(!act||act==='dash'){
+  if(mv){prayR(p,t,.06*Math.sin(t*12));p.spRy*=.6}
+  else{const b=Math.sin(t*2.2);prayR(p,t,.02*b);p.aL.fwd=.12;p.aL.el=.45+.05*b;p.aL.out=.14;p.aL.wr=.1;p.spRz=Math.sin(t*.9)*.02;p.hdRz=Math.sin(t*.7)*.03}
+  return}
+ const R=p.aR,L=p.aL;const keep=mv?[{...p.lR},{...p.lL},p.hipY,p.hipRy]:null;
+ if(act==='palm'){ // 如来神掌: coil -> explosive lunge -> hold -> recover
+  const w=sm01(0,.3,k),s=sm01(.3,.42,k),r=sm01(.72,1,k);
+  R.fwd=.3-.55*w+(1.8*s)*(1-r*.7);R.el=.9+1.1*w-1.95*s*(1-r*.5);R.out=.1+.25*w-.38*s;R.wr=-.2*w+1.35*s*(1-r);R.tw=0;
+  L.fwd=.4+.6*w-.6*s;L.el=1.2+.5*w-.3*s;L.out=.2;
+  p.spRy=-.5*w+.85*s*(1-r*.8);p.spRx=.08*w+.25*s*(1-r);p.hdRx=.1*s*(1-r);p.hdRy=.3*w-.4*s*(1-r);
+  p.lR.fwd=.1*w+.6*s*(1-r);p.lR.kn=.35*w+.5*s*(1-r);p.lL.fwd=-.15*w-.45*s*(1-r);p.lL.kn=.4*w+.15*s;p.hipY=-.03*w-.05*s*(1-r);p.hipRy=.2*s*(1-r);p.aim=0}
+ else if(act==='pray'){ // 六字真言: palms meet, bow, chant, then fling the seals outward
+  const g=sm01(0,.25,k),o=sm01(.62,.78,k),r=sm01(.85,1,k);const ch=Math.sin(t*28)*.03*(1-o);
+  for(const a of [R,L]){a.fwd=.7+ch;a.el=2.0;a.out=-.3;a.tw=-.9;a.wr=.1}
+  if(o>0)for(const a of [R,L]){a.fwd=.7+.85*o;a.el=2.0-1.75*o;a.out=-.3+.75*o;a.tw=-.9+.9*o;a.wr=.1+1.2*o}
+  p.hdRx=.32*g*(1-o)-.15*o;p.spRx=.15*g*(1-o)-.12*o;p.lR.kn=p.lL.kn=.15*g;p.hipY=-.012*g;
+  if(r>0){R.fwd+=(.62-R.fwd)*r;R.el+=(1.95-R.el)*r;R.out+=(-.12-R.out)*r}}
+ else if(act==='bell'){ // 金钟罩: sink into horse stance, palms press the dome outward
+  const d=sm01(0,.3,k),u=sm01(.3,.55,k),r=sm01(.85,1,k)*0;
+  p.lR.out=p.lL.out=.42*d;p.lR.kn=p.lL.kn=.85*d;p.lR.fwd=p.lL.fwd=.42*d;p.hipY=-.075*d;p.spRx=.05*d-.12*u;p.hdRx=-.1*u;
+  for(const a of [R,L]){a.fwd=.7+.25*d-.2*u;a.el=1.9-1.5*u;a.out=-.15+1.05*u;a.wr=.1+1.1*u;a.tw=.2}}
+ else if(act==='vsmash'){ // 降魔杵: rise, both fists overhead, slam the ground
+  const up=sm01(0,.38,k),dn=sm01(.38,.5,k),r=sm01(.8,1,k);
+  const fwd=.3+2.6*up-(2.0)*dn;R.fwd=L.fwd=fwd*(1-r)+.3*r;R.el=L.el=.9-.5*up-.3*dn;R.out=L.out=.25-.18*up;R.wr=L.wr=-.3*up+.4*dn;
+  p.spRx=-.32*up+(.95)*dn*(1-r);p.hdRx=-.3*up+.25*dn*(1-r);p.hipY=.025*up*(1-dn)-.085*dn*(1-r);
+  p.lR.kn=p.lL.kn=.12*up*(1-dn)+.95*dn*(1-r);p.lR.fwd=.65*dn*(1-r);p.lL.fwd=-.35*dn*(1-r);p.lR.out=p.lL.out=.15*dn}
+ else if(act==='flick'){ // 佛珠: left hand casts the rosary in a wide arc
+  const a=sm01(0,.22,k),f=sm01(.22,.5,k),r=sm01(.75,1,k);prayR(p,t,0);
+  L.fwd=.4+.7*a-.3*f;L.el=1.6*a*(1-f)+.25*f;L.out=-.3*a+1.45*f*(1-r)+.14*r;L.wr=-.5*a+.6*f;
+  p.spRy=-.35*a+.55*f*(1-r);p.hdRy=.25*f*(1-r);p.lL.fwd=.2*f*(1-r);p.lR.kn=.15*f}
+ if(keep){Object.assign(p.lR,keep[0]);Object.assign(p.lL,keep[1]);p.hipY=keep[2];p.hipRy=keep[3]}
+}
 
 G.charsReady=()=>charsReady;
 G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};
@@ -695,7 +769,7 @@ function weaponTrail(I,A,time){const bl=I.base.blade;const hb=I.bones[bl.hand];i
 G.clearChars=()=>{for(const [o,I] of cInst){mScene.remove(I.outer);if(I.trail)I.trail.dispose()}cInst.clear();dying.forEach(I=>mScene.remove(I.outer));dying.length=0};
 
 /* ---- loading ---- */
-const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
+const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_monk','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
 G.charProgress=0;
 async function loadChars(){
  while(!G.ready&&!G.failed)await new Promise(r=>setTimeout(r,200));if(G.failed)return;
@@ -708,7 +782,7 @@ const PVC={};
 G.previewChar=(key,canvas,t,pose)=>{if(!charsReady||!G.CHARS[key])return false;let I=PVC[key];
  if(!I){const C=G.CHARS[key];const model=skClone(C.root);const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace('mixamorig','')]=o;if(o.isSkinnedMesh)o.frustumCulled=false});
   const holder=new THREE.Group();const yaw=new THREE.Group();holder.add(yaw);yaw.add(model);model.position.y=-.5;I=PVC[key]={base:C,bones:B,model,yaw,outer:holder,p:newPose(),seed:.3}}
- const tp=targetPose(I,pose||{},t);applyPose(I,tp);I.yaw.rotation.y=Math.sin(t*.6)*.5;
+ const tp=targetPose(I,pose||{},t);if(pose&&pose.ovr)for(const k in pose.ovr){if(typeof pose.ovr[k]==='object')Object.assign(tp[k],pose.ovr[k]);else tp[k]=pose.ovr[k]}applyPose(I,tp);I.yaw.rotation.y=pose&&pose.yawV!==undefined?pose.yawV:Math.sin(t*.6)*.5;
  pScene.add(I.outer);const S=canvas.width;R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(0,0,S/pr,S/pr);R.setScissor(0,0,S/pr,S/pr);R.setClearColor(0,0);R.clear();
  pCam.position.set(0,.02,2.05);pCam.lookAt(0,0,0);R.render(pScene,pCam);R.setScissorTest(false);R.setViewport(0,0,W,H);pCam.position.set(0,.15,3.2);pCam.lookAt(0,0,0);
  const c=canvas.getContext('2d');c.clearRect(0,0,S,S);c.drawImage(R.domElement,0,R.domElement.height-S,S,S,0,0,S,S);pScene.remove(I.outer);return true};

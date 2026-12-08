@@ -352,7 +352,7 @@ const WEAPONS={
    dmg:[17,28,45,73],cd:[1.45,1.33,1.2,1.05],radius:[58,66,76,90],range:125,stun:[.2,.3,.4,.5],price:[15,31,60,102],desc:t=>T(`降魔杵砸地，范围眩晕`,`Slams the ground, stunning an area`)}
 };
 const W_IDS=Object.keys(WEAPONS);
-const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage'};
+const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage',monk:'c_monk'};
 const ENEMY_CH={jiangshi:'c_zombie',wolf:'c_wolf',skeleton:'c_skeleton',ghost:'c_ghost',imp:'c_imp',brute:'c_purple'};
 const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior',tribulation:'c_demonwarrior'};
 const CHon=()=>G3on()&&G3D.charsReady&&G3D.charsReady();
@@ -612,7 +612,7 @@ function updateWeapons(dt){
     if(w.cd>0||!tg)return;
     w.cd=D.cd[t];
     const dir=Math.atan2(tg.y-tg.size*.3-P.y+20,tg.x-P.x);w.dir=dir;
-    fireWeapon(w,D,t,dir,tg,range);run.lastFire=time;run.fireDir=dir;run.lastKind=D.kind;
+    fireWeapon(w,D,t,dir,tg,range);{const cur=run.lastFire?time-run.lastFire:9,dur=actDur(run.lastKind);if(cur>dur*.62||!run.lastKind){run.lastFire=time;run.fireDir=dir;run.lastKind=D.kind}}
   });
 }
 function angLerp(a,b,t){let d=((b-a+Math.PI*3)%TAU)-Math.PI;return a+d*t}
@@ -1200,13 +1200,16 @@ function render(){
     cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.8)';const t=n.txt||n.v;cx.strokeText(t,n.x,n.y);cx.fillStyle=n.col||(n.crit?'#ffd23a':'#fff');cx.fillText(t,n.x,n.y)}
   cx.globalAlpha=1;
 }
+const MONK_ACT={palm:'palm',mantra:'pray',gbell:'bell',smash:'vsmash',orbit:'flick',melee:'palm'};
+function actDur(kd){return run.hero==='monk'?({palm:.62,mantra:.6,gbell:.6,smash:.56})[kd]||.38:.38}
 function actorFor(e){
   if(e===P){const h=run.hero;let act=null,k=0;
     let spin=0;
-    if(P.dashT>0)act='dash';else if(run.lastFire&&time-run.lastFire<.38){const kd=run.lastKind,el=time-run.lastFire;k=el/.38;
-      act=({melee:'swing',thrust:'cast',qi:'swing',javelin:'swing',smash:'smash',palm:'cast',gbell:'raise',rain:'raise',pulse:'raise',spin:'spread'})[kd]||'cast';
+    const dur=actDur(run.lastKind);
+    if(P.dashT>0)act='dash';else if(run.lastFire&&time-run.lastFire<dur){const kd=run.lastKind,el=time-run.lastFire;k=el/dur;
+      act=(h==='monk'?MONK_ACT[kd]:null)||({melee:'swing',thrust:'cast',qi:'swing',javelin:'swing',smash:'smash',palm:'cast',gbell:'raise',rain:'raise',pulse:'raise',spin:'spread'})[kd]||'cast';
       if(act==='swing')k=.3+el/.38*.7;if(kd==='spin'){spin=easeOut(Math.min(1,el/.38))*TAU}}
-    if(!P._yaw)P._yaw=0;if(P.moving)P._yaw=Math.atan2(P.dx,P.dy);else if(act==='cast')P._yaw=Math.atan2(Math.cos(run.fireDir),Math.sin(run.fireDir));
+    if(!P._yaw)P._yaw=0;if(P.moving)P._yaw=Math.atan2(P.dx,P.dy);else if(act==='cast'||act==='palm'||act==='vsmash'||act==='pray')P._yaw=Math.atan2(Math.cos(run.fireDir),Math.sin(run.fireDir));
     return{obj:P,key:HERO_CH[h],x:P.x,y:P.y,size:78,yaw:P._yaw,spin,speed:P.moving?190*(1+run.st.speed/100):0,act,actK:k,hurt:P.hurtT>0?P.hurtT*.7:0,flash:P.hurtT>.25?.6:0,animRate:P.moving?1+run.st.speed/200:1,trail:false}}
   const key=e.isBoss?BOSS_CH[e.key]:ENEMY_CH[e.type];
   const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy);let act=null,k=0,spin=0,z=(e.hopZ||0)+(e.z||0);
