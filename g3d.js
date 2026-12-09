@@ -473,7 +473,7 @@ G.bell=(x,y,k,on)=>{if(!G.ready)return;
   const fade=Math.min(1,k*4);bell3.mats.forEach(m=>{m.opacity=.42*fade;m.emissiveIntensity=.2+.6*Math.max(0,1-el*2.5)});bell3.mat.uniforms.uI.value=(.22+.05*Math.sin(el*9)+.35*Math.max(0,1-el*3))*fade;
   if(bellMesh)bellMesh.visible=false;if(Math.random()<.25){const a=rnd(0,TAU);G.particle(x+Math.cos(a)*50,y-rnd(0,90),'#ffe08a',0,-rnd(10,40),.6,rnd(2,3.5),{drag:1})}return}if(!bellMesh){bellMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('w_gbell',0xffd27a));bellMesh.frustumCulled=false;fScene.add(bellMesh)}
  bellMesh.visible=on;if(!on)return;const s=130*(1+.05*Math.sin(k*30));bellMesh.position.set(x,-(y-30),0);bellMesh.scale.set(s,s,1);bellMesh.material.uniforms.uA.value=.55*Math.min(1,k*6)};
-G.clearArena=()=>{if(bellMesh)bellMesh.visible=false;if(bell3){bell3.solid.visible=bell3.rim.visible=false}bellOn=false;for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
+G.clearArena=()=>{for(const [k,T] of TOR){fScene.remove(T.g)}TOR.clear();if(bellMesh)bellMesh.visible=false;if(bell3){bell3.solid.visible=bell3.rim.visible=false}bellOn=false;for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
  for(const [b,I] of bInst){if(I.m)killInstance(I.m);if(I.dr)mScene.remove(I.dr.outer);if(I.f)fScene.remove(I.f);if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}if(I.trail)I.trail.dispose()}bInst.clear();
  FX.forEach(f=>fScene.remove(f.m));FX.length=0;pts.length=0;FX_TRAILS.forEach(f=>f.tr.dispose());FX_TRAILS.length=0};
 G._fs=()=>fScene;
@@ -880,6 +880,34 @@ function updateDangles(I,A,dt){const C=I.base,o=C.o;if(!o.dangles)return;
   s_.p=clampD(s_.p,-1.1,.6);s_.r=clampD(s_.r,-.8,.8);const ax=C.dAx[d.name];
   b.quaternion.setFromAxisAngle(ax.x,-s_.p*DSIGN).multiply(_dq.setFromAxisAngle(ax.z,s_.r))}}
 let DSIGN=1;G._dsign=v=>DSIGN=v;
+
+/* ---- live 3D tornado: layered twisting funnel shells + rising debris ---- */
+const TOR=new Map();let torGeo=null;
+function torMat(col,speed,dens,alpha){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+ uniforms:{uT:{value:0},uC:{value:new THREE.Color(col)},uA:{value:alpha},uS:{value:speed},uD:{value:dens},uSeed:{value:Math.random()*50}},
+ vertexShader:`uniform float uT,uS,uSeed;varying vec2 vUv;varying float vF;void main(){vUv=uv;vec3 p=position;float h=p.y+.5;
+  float sway=sin(h*4.2-uT*2.3+uSeed)*.16*h+sin(h*9.-uT*4.1)*.04*h;p.x+=sway;p.z+=cos(h*3.7-uT*1.9+uSeed)*.08*h;
+  vec4 mv=modelViewMatrix*vec4(p,1.);vec3 n=normalize(normalMatrix*normal);vF=1.-abs(n.z);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uT,uS,uD,uA,uSeed;uniform vec3 uC;varying vec2 vUv;varying float vF;
+  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+  void main(){float h=vUv.y;vec2 q=vec2(vUv.x*uD+h*4.8-uT*uS,h*2.4-uT*.7);
+   q.x=mod(q.x,uD);float n=vn(vec2(q.x*2.,q.y*1.3))*.55+vn(vec2(q.x*5.,q.y*4.+uSeed))*.3+vn(vec2(q.x*11.,q.y*9.))*.15;
+   float streak=smoothstep(.36,.74,n);float edge=smoothstep(0.,.12,h)*smoothstep(1.,.72,h);
+   float a=streak*edge*(.35+.65*vF)*uA;vec3 c=mix(uC,vec3(1.),smoothstep(.7,.95,n)*.6);gl_FragColor=vec4(c*a,a);}`})}
+function makeTornado(col){if(!torGeo){torGeo=new THREE.CylinderGeometry(1,1,1,40,28,true);const P=torGeo.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),h=y+.5,r=.1+.9*Math.pow(h,1.7);const x=P.getX(i),z=P.getZ(i),l=Math.hypot(x,z)||1;P.setXYZ(i,x/l*r,y,z/l*r)}torGeo.computeVertexNormals()}
+ const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.rotation.x=.3;
+ const shells=[[1.0,2.6,6,.95],[.72,4.2,9,.8],[1.22,1.5,4,.45],[.45,6.5,7,.7]].map(([sc,sp,de,al])=>{const m=new THREE.Mesh(torGeo,torMat(col,sp,de,al));m.scale.set(sc,1,sc);m.position.y=.5;m.frustumCulled=false;inner.add(m);return m});
+ const N=70,pg=new THREE.BufferGeometry(),pp=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++)seed.push({a:Math.random()*6.28,h:Math.random(),s:.7+Math.random()*.6});pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+ const pm=new THREE.PointsMaterial({color:new THREE.Color(col).lerp(new THREE.Color(0xffffff),.4),size:5,sizeAttenuation:false,map:TEX_GLOW,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
+ const pts=new THREE.Points(pg,pm);pts.frustumCulled=false;inner.add(pts);fScene.add(g);return{g,inner,shells,pts,seed,t:Math.random()*9}}
+G.tornadoes=(list,dt)=>{if(!G.ready)return;const seen=new Set();
+ for(const o of list){let T=TOR.get(o.key);if(!T){T=makeTornado(o.col);TOR.set(o.key,T)}seen.add(o.key);T.t+=dt;
+  T.g.position.set(o.x,-o.y,o.y+50);T.g.scale.set(o.r,o.h,o.r);T.shells.forEach(m=>{m.material.uniforms.uT.value=T.t;m.material.uniforms.uA.value=(m.material.uniforms.uA.value0??(m.material.uniforms.uA.value0=m.material.uniforms.uA.value))*o.a});
+  T.inner.rotation.y=T.t*.5;const P=T.pts.geometry.attributes.position;
+  T.seed.forEach((d,i)=>{d.h+=dt*.45*d.s;if(d.h>1){d.h=0;d.a=Math.random()*6.28}d.a+=dt*(7.5-4*d.h)*d.s;const rr=(.1+.9*Math.pow(d.h,1.7))*1.05,hh=d.h,sw=Math.sin(hh*4.2-T.t*2.3)*.16*hh;
+   P.setXYZ(i,Math.cos(d.a)*rr+sw,hh,Math.sin(d.a)*rr)});P.needsUpdate=true;T.pts.material.opacity=o.a}
+ for(const [k,T] of TOR)if(!seen.has(k)){fScene.remove(T.g);T.shells.forEach(m=>m.material.dispose());T.pts.geometry.dispose();TOR.delete(k)}};
 
 G.charsReady=()=>charsReady;
 G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};

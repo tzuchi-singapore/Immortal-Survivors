@@ -716,7 +716,7 @@ function updateAxeBullet(b,dt){
     if(Math.random()<.5)part(b.x+rnd(-b.r,b.r)*-Math.sin(b.dir),b.y+rnd(-b.r,b.r)*Math.cos(b.dir),'#c8ffe0',rnd(10,40),.3,rnd(2,3),{glow:1});return true}
   if(b.k==='wtr'){b.t+=dt;const tg=nearestEnemy(b.x,b.y,360);if(tg){const dx=tg.x-b.x,dy=tg.y-b.y,d=Math.hypot(dx,dy)||1;b.vx+=(dx/d*130-b.vx)*dt*.9;b.vy+=(dy/d*130-b.vy)*dt*.9}
     b.x=clamp(b.x+b.vx*dt,30,ARENA.w-30);b.y=clamp(b.y+b.vy*dt,30,ARENA.h-30);b.tick-=dt;const R=b.r;
-    for(const e of enemies){if(e.dead||e.spawnIn>0||e.isBoss)continue;const dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy);if(d<R*1.7&&!e.mini){const f=(1-d/(R*1.7))*260;e.x+=dx/(d||1)*f*dt;e.y+=dy/(d||1)*f*dt}}
+    for(const e of enemies){if(e.dead||e.spawnIn>0||e.isBoss)continue;const dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy)||1;if(d<R*1.7&&!e.mini){const k=(1-d/(R*1.7)),f=k*300,sw=k*220;e.x+=(dx/d*f-dy/d*sw)*dt;e.y+=(dy/d*f+dx/d*sw)*dt}}
     if(b.tick<=0){b.tick=.32;for(const e of enemies){if(e.dead||e.spawnIn>0)continue;if((e.x-b.x)**2+(e.y-b.y)**2<(R+e.r)**2){windHit(e,b.w,b.D,b.tt,null,{slow:.3})}}}
     if(Math.random()<.9){const a=rnd(0,TAU),r=rnd(10,R);part(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r*.6,pick(['#c8ffe0','#6fe0a0','#e8fff4']),rnd(10,30),rnd(.3,.6),rnd(2,4),{glow:1,vx:-Math.sin(a)*150,vy:Math.cos(a)*90-40})}
     if(b.t>=b.dur)b.life=0;return true}
@@ -727,11 +727,26 @@ function updateAxeBullet(b,dt){
       for(let i=0;i<40;i++){const u=rnd(-b.len/2,b.len/2);part(b.x+ca*u,b.y+sa*u,pick(['#a08060','#c8ffe0','#ffe58a']),rnd(60,260),rnd(.3,.7),rnd(3,7),{glow:Math.random()<.5})}}
     if(b.t>b.delay+.55)b.life=0;return true}
   return false}
+
+/* live tornadoes: 3D funnel (g3d) + 2D ground swirl and inward-spiralling wind streaks that sell the pull */
+let lastTorT=0;
+function drawTornadoes(){const list=[];
+  for(const b of bullets)if(b.k==='wtr'){const k=Math.min(1,b.t*4)*Math.min(1,(b.dur-b.t)*3);list.push({key:b,x:b.x,y:b.y,r:b.r*1.1,h:b.r*2.7,col:0x8dffc4,a:k*.85,pull:b.r*1.7,cs:'159,255,207'})}
+  for(const b of blood)if(b.k==='tor'){const k=Math.min(1,b.t*3)*Math.min(1,b.life*2);list.push({key:b,x:b.x,y:b.y,r:85,h:230,col:0xff2a3a,a:k,pull:b.pull,cs:'255,60,70'})}
+  const dt=Math.min(.05,Math.max(0,time-lastTorT));lastTorT=time;if(G3on()&&G3D.tornadoes)G3D.tornadoes(list,dt);
+  cx.save();cx.globalCompositeOperation='lighter';
+  for(const o of list){const t=time*1.0+(o.x%7);
+    // swirling ground dust disc at the base
+    for(let i=0;i<3;i++){const rr=o.r*(.55+i*.32);cx.strokeStyle=`rgba(${o.cs},${(.32-i*.08)*o.a})`;cx.lineWidth=5-i;cx.beginPath();const a0=t*(5-i)+i*2;cx.ellipse(o.x,o.y,rr,rr*.6,0,a0,a0+3.6);cx.stroke()}
+    // wind streaks spiralling inward from the pull radius
+    const N=14;for(let i=0;i<N;i++){const p=((t*.75+i/N)%1),d=o.pull*(1-p)+o.r*.35*p,a=i*2.399+p*3.2+t*.6,len=.5+.4*(1-p);
+      cx.strokeStyle=`rgba(${o.cs},${o.a*.55*Math.sin(p*Math.PI)})`;cx.lineWidth=1.5+2*p;cx.beginPath();cx.ellipse(o.x,o.y,d,d*.6,0,a-len,a);cx.stroke()}}
+  cx.restore()}
 function drawAxe(){
   cx.save();cx.globalCompositeOperation='lighter';
   for(const b of bullets){
     if(b.k==='wcr'){const im=IMG.fx_wcres;if(!im)continue;const g=1+(1-b.life/b.max)*.8;cx.save();cx.globalAlpha=Math.min(1,b.life*4);cx.translate(b.x,b.y);cx.rotate(b.dir);const h=b.r*2.6*g,w=h*im.width/im.height;cx.drawImage(im,-w*.6,-h/2,w,h);cx.restore()}
-    else if(b.k==='wtr'){const im=IMG.fx_wtor;if(!im)continue;const k=Math.min(1,b.t*4)*Math.min(1,(b.dur-b.t)*3);cx.save();cx.globalAlpha=.35*k;cx.strokeStyle='#9fffcf';cx.lineWidth=2;cx.beginPath();cx.ellipse(b.x,b.y,b.r,b.r*.6,0,0,TAU);cx.stroke();
+    else if(b.k==='wtr'){const im=IMG.fx_wtor;if(!im||G3on())continue;const k=Math.min(1,b.t*4)*Math.min(1,(b.dur-b.t)*3);cx.save();cx.globalAlpha=.35*k;cx.strokeStyle='#9fffcf';cx.lineWidth=2;cx.beginPath();cx.ellipse(b.x,b.y,b.r,b.r*.6,0,0,TAU);cx.stroke();
       for(let i=0;i<2;i++){cx.globalAlpha=k*(i?.22:.55);cx.save();cx.translate(b.x,b.y);cx.scale((i?-1:1)*(1+.07*Math.sin(b.t*10+i)),1);const h=b.r*2.1,w=h*im.width/im.height;cx.drawImage(im,-w/2+Math.sin(b.t*8+i*2)*5,-h+10,w,h);cx.restore()}cx.restore()}
     else if(b.k==='sky'){const im=IMG.fx_skyaxe,q=Math.min(1,b.t/b.delay);
       if(!b.done){cx.save();cx.globalCompositeOperation='source-over';cx.translate(b.x,b.y);cx.rotate(b.dir);cx.fillStyle=`rgba(160,255,200,${.08+.12*q})`;cx.fillRect(-b.len/2,-b.wd/2,b.len*q,b.wd);cx.setLineDash([10,8]);cx.strokeStyle='rgba(255,230,140,.85)';cx.lineWidth=2;cx.strokeRect(-b.len/2,-b.wd/2,b.len,b.wd);cx.setLineDash([]);cx.restore()}
@@ -983,7 +998,7 @@ function drawBlood(){
     if(b.k==='tor'){const k=Math.min(1,b.t*3)*Math.min(1,b.life*2);cx.save();cx.globalCompositeOperation='lighter';
       // ground swirl + pull radius
       cx.globalAlpha=.35*k;cx.strokeStyle='#ff3040';cx.lineWidth=2;cx.setLineDash([8,10]);cx.beginPath();cx.ellipse(b.x,b.y,b.pull,b.pull*.6,0,0,TAU);cx.stroke();cx.setLineDash([]);
-      const im=IMG.fx_btor;if(im){for(let i=0;i<2;i++){cx.globalAlpha=k*(i?.55:1);cx.save();cx.translate(b.x,b.y);const sw=1+.08*Math.sin(b.t*9+i*2);cx.scale((i?-1:1)*sw,1);
+      const im=IMG.fx_btor;if(im&&!G3on()){for(let i=0;i<2;i++){cx.globalAlpha=k*(i?.55:1);cx.save();cx.translate(b.x,b.y);const sw=1+.08*Math.sin(b.t*9+i*2);cx.scale((i?-1:1)*sw,1);
         const h=230,w=h*im.width/im.height;cx.drawImage(im,-w/2+Math.sin(b.t*7+i)*6,-h+12,w,h);cx.restore()}}
       cx.restore()}
     else if(b.k==='cres'){const im=IMG.fx_bcres;if(!im)continue;cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,b.life*3);
@@ -1522,7 +1537,7 @@ function render(){
       cx.fillStyle='#1a0826';cx.beginPath();cx.ellipse(-b.r*.38,-b.r*.1,b.r*.26,b.r*.32,0,0,TAU);cx.ellipse(b.r*.38,-b.r*.1,b.r*.26,b.r*.32,0,0,TAU);cx.fill();
       cx.fillStyle='#fff';cx.beginPath();cx.arc(-b.r*.38,-b.r*.12,b.r*.09,0,TAU);cx.arc(b.r*.38,-b.r*.12,b.r*.09,0,TAU);cx.fill();cx.restore();continue}
     cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x,b.y,b.r*.55,0,TAU);cx.fill();cx.strokeStyle=b.col;cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,b.r*.8,0,TAU);cx.stroke()}
-  drawAxe();drawBlood();drawSprs(false);drawGeneralTele();
+  drawTornadoes();drawAxe();drawBlood();drawSprs(false);drawGeneralTele();
   if(gl3){cx.save();cx.setTransform(1,0,0,1,0,0);G3D.drawFx(cx,cv.width,cv.height);cx.restore()}
   // particles
   cx.save();cx.globalCompositeOperation='lighter';
@@ -1725,7 +1740,7 @@ loadAssets(()=>{buildDerived();
 applyLang();
 showOv('scrTitle');requestAnimationFrame(frame);
 // test hook
-window.__game={setZoom:v=>{ZOOM=v},mk:(t,x,y)=>{const e=spawnEnemy(t,x,y,false);enemies.pop();e.spawnIn=0;e.hp*=6;e.maxHp*=6;return e},get run(){return run},get P(){return P},get enemies(){return enemies},newRun,startWave,endWave,get mode(){return mode},set mode(v){mode=v},spawnBoss,openShop};
+window.__game={setZoom:v=>{ZOOM=v},mk:(t,x,y)=>{const e=spawnEnemy(t,x,y,false);enemies.pop();e.spawnIn=0;e.hp*=6;e.maxHp*=6;return e},get run(){return run},get P(){return P},get enemies(){return enemies},newRun,startWave,endWave,get mode(){return mode},set mode(v){mode=v},get bullets(){return bullets},get blood(){return blood},spawnBoss,openShop};
 </script>
 </body>
 </html>
