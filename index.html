@@ -366,7 +366,7 @@ const WEAPONS={
    dmg:[17,28,45,73],cd:[1.45,1.33,1.2,1.05],radius:[58,66,76,90],range:125,stun:[.2,.3,.4,.5],price:[15,31,60,102],desc:t=>T(`降魔杵砸地，范围眩晕`,`Slams the ground, stunning an area`)}
 };
 const W_IDS=Object.keys(WEAPONS);
-const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage',monk:'c_monk'};
+const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage',monk:'c_monk',axe:'c_axe'};
 const ENEMY_CH={bloodgen:'c_bloodgen',jiangshi:'c_zombie',wolf:'c_wolf',skeleton:'c_skeleton',ghost:'c_ghost',imp:'c_imp',brute:'c_purple'};
 const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior',tribulation:'c_bloodlord'};
 const CHon=()=>G3on()&&G3D.charsReady&&G3D.charsReady();
@@ -739,7 +739,7 @@ function drawAxe(){
         cx.save();cx.globalAlpha=fade;cx.translate(b.x,b.y-fall);cx.rotate(b.dir+Math.PI/2+(b.done?0:(1-q)*.3));cx.drawImage(im,-w/2,-h*.92,w,h);cx.restore()}}}
   cx.restore();
   // boomerang axes: the real weapon art spinning through the air
-  for(const b of bullets){if(b.k!=='boom')continue;const im=IMG.w_boomaxe;if(!im)continue;cx.save();cx.translate(b.x,b.y);cx.rotate(b.rot);const s=b.r*2.4;cx.drawImage(im,-s/2,-s/2,s,s);cx.restore()}}
+  if(!(G3on()&&G3D.hasModel&&G3D.hasModel('boomaxe')))for(const b of bullets){if(b.k!=='boom')continue;const im=IMG.w_boomaxe;if(!im)continue;cx.save();cx.translate(b.x,b.y);cx.rotate(b.rot);const s=b.r*2.4;cx.drawImage(im,-s/2,-s/2,s,s);cx.restore()}}
 
 function fireExtra(w,D,t,dir,tg,range){
   if(axeFire(w,D,t,dir,tg,range))return true;

@@ -35,11 +35,11 @@ const SPEC={
  palm:{img:'w_palm',tipDeg:-90,grip:.5,s:46,col:0xffcf4a,el:'light',fx:1},
  mantra:{img:'w_mantra',tipDeg:0,grip:.5,s:40,col:0xffd76a,el:'light',fx:1},
  dragonsoul:{img:'w_dragon',tipDeg:0,grip:.5,s:58,col:0x4fb8ff,el:'water',fx:1},
- twinaxe:{img:'w_axehand',tipDeg:-50,grip:.22,s:50,col:0x7dffb4,el:'wind'},
- boomaxe:{img:'w_boomaxe',tipDeg:0,grip:.5,s:46,col:0x7dffb4,el:'wind'},
- galeaxe:{img:'w_galeaxe',tipDeg:-90,grip:.7,s:62,col:0x9fffcf,el:'wind'},
- windfan:{img:'w_windfan',tipDeg:-90,grip:.85,s:48,col:0x9fffcf,el:'wind'},
- skyaxe:{img:'w_skyaxe',tipDeg:-90,grip:.75,s:58,col:0xffe58a,el:'wind'},
+ twinaxe:{file:'twinaxe',tip:[-.02,.97,-.37],grip:[-.25,.15,.33],face:[0,-.65,-.75],s:54,col:0x7dffb4,el:'wind'},
+ boomaxe:{file:'boomaxe',tip:[0,1,0],grip:[0,.5,0],face:[0,0,1],s:48,col:0x7dffb4,el:'wind'},
+ galeaxe:{file:'galeaxe',tip:[0,1,0],grip:[-.1,.28,0],face:[0,0,1],s:68,col:0x9fffcf,el:'wind'},
+ windfan:{file:'windfan',tip:[0,1,0],grip:[0,.08,0],face:[0,0,1],s:50,col:0x9fffcf,el:'wind'},
+ skyaxe:{file:'skyaxe',tip:[0,1,0],grip:[0,.2,0],face:[0,0,1],s:62,col:0xffe58a,el:'wind'},
  swordqi:{img:'w_qi',tipDeg:0,grip:.5,s:52,col:0x7fe8ff,el:'wind',fx:1},
  swordrain:{file:'dagger',tip:[0,.02,0],grip:[0,.70,0],face:[0,0,1],s:46,col:0xcfefff,el:'metal',wide:1.4},
  gourd:{file:'revive',tip:[0,1,0],grip:[0,.5,0],face:[0,0,1],s:46,col:0x8a5cff,el:'soul'},
@@ -406,6 +406,7 @@ function frameImpl(S){
    else if(b.k==='vtx'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),vortexMat());I.f.frustumCulled=false;fScene.add(I.f)}
    else if(b.k==='rsw'){I.m=makeInstance('flyone',true);I.trail=new Ribbon(0xcfefff,10,.12)}
    else if(b.k==='jav'){I.m=makeInstance('javelin',true);I.trail=new Ribbon(0xffd23c,14,.14)}
+   else if(b.k==='boom'&&BASE.boomaxe){I.m=makeInstance('boomaxe',true);I.trail=new Ribbon(0x9fffcf,16,.18)}
    else if(b.k==='soul'){I.s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:new THREE.Color(0xb36bff).multiplyScalar(1.0),blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));fScene.add(I.s);
     I.c=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:new THREE.Color(0xffffff).multiplyScalar(1.4),blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));fScene.add(I.c);I.trail=new Ribbon(0x7a40d0,14,.2,1)}
    bInst.set(b,I)}
@@ -441,6 +442,7 @@ function frameImpl(S){
    I.seal.position.set(b.x,-b.y,0);I.seal.scale.set(r*2.4,r*1.5,1);I.seal.rotation.z=S.time*1.5;I.seal.material.uniforms.uA.value=post>0?.8*(1-post):.35*pre}
   else if(b.k==='vtx'&&I.f){const k=b.t/b.dur;I.f.position.set(b.x,-b.y,0);I.f.scale.set(b.r*2.6,b.r*1.8,1);I.f.material.uniforms.uA.value=Math.min(1,b.t*5)*Math.min(1,(1-k)*5);I.f.material.uniforms.uR.value=S.time}
   else if(b.k==='rsw'&&I.m){placeInst(I.m,b.x,b.y,Math.PI/2,0,1,b.ty+60);I.m.glowMat.uniforms.uI.value=1.2;if(b.t>0){I.trail.push(b.x-5,b.y-30,b.x+5,b.y-30,S.time);I.trail.update(S.time)}I.m.outer.visible=b.t>0}
+  else if(b.k==='boom'&&I.m){placeInst(I.m,b.x,b.y,b.rot,.25*Math.sin(S.time*7),1.15,b.y+40);I.m.glowMat.uniforms.uI.value=1.1;if(I.trail){const c=Math.cos(b.rot),s2=Math.sin(b.rot);I.trail.push(b.x+c*12,b.y+s2*12,b.x+c*26,b.y+s2*26,S.time);I.trail.update(S.time)}}
   else if(b.k==='jav'&&I.m){const a=Math.atan2(b.vy,b.vx);placeInst(I.m,b.x-Math.cos(a)*30,b.y-Math.sin(a)*30,a,S.time*12,1,b.y+40);I.m.glowMat.uniforms.uI.value=1.3;
    const nx=-Math.sin(a)*3,ny=Math.cos(a)*3;I.trail.push(b.x-Math.cos(a)*34+nx,b.y-Math.sin(a)*34+ny,b.x-Math.cos(a)*34-nx,b.y-Math.sin(a)*34-ny,S.time);I.trail.update(S.time);if(Math.random()<.3)G.particle(b.x,b.y,'#ffe55c',rnd(-30,30),rnd(-30,30),.2,2)}
   else if(b.k==='soul'){const pulse=1+.2*Math.sin(S.time*20+b.wob);I.s.position.set(b.x,-b.y,0);I.s.scale.setScalar(24*pulse);I.c.position.set(b.x,-b.y,0);I.c.scale.setScalar(9);
@@ -524,6 +526,10 @@ const CH_OPTS={
  c_zombie:{hop:1},c_wolf:{beast:1},c_imp:{reach:.1},c_purple:{weapon:'R',reach:.13},c_emperor:{reach:.14},
  c_ghost:{ghost:1},
  c_monk:{monk:1,reach:.12},
+ c_axe:{weapon:'R',reach:.12,tone:0xb8c4bc,dangles:[
+   {name:'DHair',parent:'Head',root:[0,.86,-.03],w:(x,y,z)=>y>.8&&z<-.03?ss01(.04,.16,Math.hypot(x,y-.86,z+.03)):0,k:15,z:.22,lag:1},
+   {name:'DBand',parent:'Head',root:[.17,.69,-.05],w:(x,y,z)=>y>.56&&y<.78&&x>.19?ss01(.19,.27,x):0,k:12,z:.16,lag:1.3,flut:1},
+   {name:'DCape',parent:'Spine2',root:[0,.5,-.1],w:(x,y,z)=>z<-.06&&y<.5&&y>.08&&Math.abs(x)<.24?ss01(.47,.3,y):0,k:9,z:.32,lag:.8,flut:.6}]},
  c_bloodlord:{weapon:'R',reach:.12,wingRig:1},
  c_bloodgen:{weapon:'R',reach:.12,wreach:.07,tipUp:1,caps:[{a:[-.25,0,.07],b:[-.315,.96,.17],r:.05,bone:'RightHand'}]},
 };
@@ -637,7 +643,7 @@ function buildGhost(gltf){
 
 function prepChar(key,gltf){
  const o=CH_OPTS[key]||{};let root=gltf.scene;let info={};
- if(o.ghost)root=buildGhost(gltf);else{const sm=skinOf(root);info=fixWeights(sm,o);if(o.wingRig)info.wing=addWingBones(sm)}
+ if(o.ghost)root=buildGhost(gltf);else{const sm=skinOf(root);info=fixWeights(sm,o);if(o.tone&&sm.material&&sm.material.color){sm.material.color.setHex(o.tone)}if(o.wingRig)info.wing=addWingBones(sm);if(o.dangles)info.dangle=addDangles(sm,o.dangles)}
  root.updateMatrixWorld(true);const sm=skinOf(root);const B={};sm.skeleton.bones.forEach(b=>B[b.name.replace('mixamorig','')]=b);
  const bindW={},bindPos={};for(const n in B){bindW[n]=B[n].getWorldQuaternion(Q());bindPos[n]=B[n].getWorldPosition(new THREE.Vector3())}
  // parent info for driven bones
@@ -842,6 +848,39 @@ function flapBones(I,A,dt){const C=I.base;if(!C.wingAx){const qi=C.bindW.Spine2.
   const q=Q().setFromAxisAngle(C.wingAx.z,sg*(beat+.25*W.open-.05)).multiply(Q().setFromAxisAngle(C.wingAx.y,-sg*(.55*(1-W.open)-.15*W.open+.12*c*W.open*(fly?1:0)))).multiply(Q().setFromAxisAngle(C.wingAx.x,-.1*W.open));
   b.quaternion.copy(q)}}
 
+/* ---- secondary motion: extra spring bones for hair, headband tails and cape ---- */
+const clampD=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ss01=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function addDangles(sm,defs){
+ sm.updateMatrixWorld(true);const sk=sm.skeleton,B={};sk.bones.forEach(b=>B[b.name.replace('mixamorig','')]=b);
+ const MP=modelPos(sm),g=sm.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,P=g.attributes.position;
+ const bones=[...sk.bones],inv=[...sk.boneInverses];const out=[];
+ for(const d of defs){const par=B[d.parent];const pi=sk.bones.indexOf(par);const deq=new THREE.Matrix4().copy(par.matrixWorld).multiply(sk.boneInverses[pi]);
+  const b=new THREE.Bone();b.name=d.name;par.add(b);par.updateMatrixWorld(true);b.position.copy(par.worldToLocal(V3(...d.root)));b.updateMatrixWorld(true);
+  bones.push(b);inv.push(new THREE.Matrix4().copy(b.matrixWorld).invert().multiply(deq));d.idx=bones.length-1;out.push(d.name)}
+ let n=0;for(let i=0;i<P.count;i++){const x=MP[i*3],y=MP[i*3+1],z=MP[i*3+2];let best=null,bw=0;for(const d of defs){const w=d.w(x,y,z);if(w>bw){bw=w;best=d}}if(!best||bw<=0)continue;n++;
+  const id=[0,1,2,3].map(k=>si.getComponent(i,k)),wt=[0,1,2,3].map(k=>sw.getComponent(i,k)*(1-bw));let m=0;for(let k=1;k<4;k++)if(wt[k]<wt[m])m=k;id[m]=best.idx;wt[m]=bw;const sum=wt.reduce((a,b)=>a+b,0)||1;si.setXYZW(i,...id);sw.setXYZW(i,...wt.map(v=>v/sum))}
+ si.needsUpdate=sw.needsUpdate=true;sm.bind(new THREE.Skeleton(bones,inv),sm.bindMatrix);return n}
+const _dv=new THREE.Vector3(),_dq=new THREE.Quaternion();
+function updateDangles(I,A,dt){const C=I.base,o=C.o;if(!o.dangles)return;
+ if(!C.dAx){C.dAx={};for(const d of o.dangles){const qi=C.bindW[d.parent].clone().invert();C.dAx[d.name]={x:V3(1,0,0).applyQuaternion(qi),z:V3(0,0,1).applyQuaternion(qi)}}}
+ const st=I.dst||(I.dst={});dt=Math.min(dt,1/20);const t=performance.now()/1000;
+ // character velocity in its own facing frame (forward / sideways), from frame-to-frame motion
+ const yaw=I.yaw.rotation.y,px=A.x,py=A.y;if(st.px===undefined){st.px=px;st.py=py;st.vf=0;st.vl=0;st.yaw=yaw}
+ const vx=(px-st.px)/Math.max(dt,1e-3),vy=(py-st.py)/Math.max(dt,1e-3);st.px=px;st.py=py;
+ const fwdX=Math.sin(yaw),fwdY=Math.cos(yaw);const vf=vx*fwdX+vy*fwdY,vl=vx*fwdY-vy*fwdX;const af=(vf-st.vf)/Math.max(dt,1e-3),al=(vl-st.vl)/Math.max(dt,1e-3);st.vf+= (vf-st.vf)*.5;st.vl+=(vl-st.vl)*.5;
+ let wy=(yaw-st.yaw);wy=Math.atan2(Math.sin(wy),Math.cos(wy))/Math.max(dt,1e-3);st.yaw=yaw;
+ const act=A.act,burst=act==='swing'||act==='spread'||act==='charge'||act==='dash'?1:0;
+ for(const d of o.dangles){const b=I.bones[d.name];if(!b)continue;const s_=st[d.name]||(st[d.name]={p:0,pv:0,r:0,rv:0});
+  const sp=Math.min(1,Math.abs(vf)/260);
+  // trailing: moving forward swings it back (pitch), turning / strafing swings it sideways (roll); acceleration kicks it
+  let tp=-(.55*sp+clampD(af*.0009,-.5,.5))*d.lag-(burst?.25*d.lag:0),tr=clampD(-vl*.0016-wy*.07,-.7,.7)*d.lag;
+  if(d.flut){tp+=d.flut*(.05+.14*sp)*Math.sin(t*(11+d.k*.3)+d.k);tr+=d.flut*(.04+.12*sp)*Math.sin(t*9.3+d.k*.7)}
+  const w=d.k,ze=d.z;s_.pv+=(-w*w*(s_.p-tp)-2*ze*w*s_.pv)*dt;s_.p+=s_.pv*dt;s_.rv+=(-w*w*(s_.r-tr)-2*ze*w*s_.rv)*dt;s_.r+=s_.rv*dt;
+  s_.p=clampD(s_.p,-1.1,.6);s_.r=clampD(s_.r,-.8,.8);const ax=C.dAx[d.name];
+  b.quaternion.setFromAxisAngle(ax.x,-s_.p*DSIGN).multiply(_dq.setFromAxisAngle(ax.z,s_.r))}}
+let DSIGN=1;G._dsign=v=>DSIGN=v;
+
 G.charsReady=()=>charsReady;
 G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};
 G.hasChar=k=>!!G.CHARS[k];
@@ -854,6 +893,7 @@ G.syncChars=(S)=>{
   applyPose(I,I.p);
   I.yawV=angTo(I.yawV,A.yaw,Math.min(1,dt*(A.act==='charge'||A.act==='dash'?20:10)));
   const sc=A.size;I.outer.position.set(A.x,-(A.y-(A.z||0)),A.y);
+  if(I.base.o&&I.base.o.dangles)updateDangles(I,A,dt);
   if(A.wings){if(I.bones.WingL)flapBones(I,A,dt);else{if(!I.wings)attachWings(I,A.wings.col);updateWings(I,A,dt,sc)}}
   if(A.tint&&!I.tinted){I.tinted=1;I.mat.color.setHex(A.tint)}I.outer.rotation.x=.3+(A.tilt||0);I.yaw.rotation.y=I.yawV+(A.spin||0);
   I.model.scale.set(sc*(A.sx||1),sc*(A.sy||1),sc*(A.sx||1));
@@ -876,7 +916,7 @@ function weaponTrail(I,A,time){const bl=I.base.blade;const hb=I.bones[bl.hand];i
 G.clearChars=()=>{for(const [o,I] of cInst){mScene.remove(I.outer);if(I.trail)I.trail.dispose()}cInst.clear();dying.forEach(I=>mScene.remove(I.outer));dying.length=0};
 
 /* ---- loading ---- */
-const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_monk','c_bloodlord','c_bloodgen','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
+const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_monk','c_axe','c_bloodlord','c_bloodgen','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
 G.charProgress=0;
 async function loadChars(){
  while(!G.ready&&!G.failed)await new Promise(r=>setTimeout(r,200));if(G.failed)return;
@@ -917,6 +957,7 @@ G.previewChar=(key,canvas,t,pose)=>{if(!charsReady||!G.CHARS[key])return false;l
  if(!I){const C=G.CHARS[key];const model=skClone(C.root);const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace('mixamorig','')]=o;if(o.isSkinnedMesh)o.frustumCulled=false});
   const holder=new THREE.Group();const yaw=new THREE.Group();holder.add(yaw);yaw.add(model);model.position.y=-.5;I=PVC[key]={base:C,bones:B,model,yaw,outer:holder,p:newPose(),seed:.3}}
  const tp=targetPose(I,pose||{},t);if(pose&&pose.ovr)for(const k in pose.ovr){if(typeof pose.ovr[k]==='object')Object.assign(tp[k],pose.ovr[k]);else tp[k]=pose.ovr[k]}applyPose(I,tp);I.yaw.rotation.y=pose&&pose.yawV!==undefined?pose.yawV:Math.sin(t*.6)*.5;
+ if(pose&&pose.dang&&I.base.o.dangles){const C=I.base;updateDangles(I,{x:0,y:0},.016);for(const d of C.o.dangles){const bb=I.bones[d.name],ax=C.dAx[d.name];if(bb)bb.quaternion.setFromAxisAngle(ax.x,-pose.dang.p*DSIGN).multiply(Q().setFromAxisAngle(ax.z,pose.dang.r))}}
  if(pose&&pose.wings){if(I.bones.WingL){I.wst={ph:(pose.t||0)*8.5,open:0};for(let q=0;q<30;q++)flapBones(I,pose,0.0);I.wst.ph=(pose.t||0)*8.5+1.2;flapBones(I,pose,0)}else{if(!I.wings)attachWings(I,pose.wings.col);I.outer.updateMatrixWorld(true);for(let q=0;q<20;q++)updateWings(I,pose,.05,1)}}
  if(pose&&pose.tint&&!I.tinted){I.tinted=1;I.model.traverse(o=>{if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.setHex(pose.tint)}})}
  pScene.add(I.outer);const S=canvas.width;R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(0,0,S/pr,S/pr);R.setScissor(0,0,S/pr,S/pr);R.setClearColor(0,0);R.clear();
