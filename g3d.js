@@ -35,6 +35,11 @@ const SPEC={
  palm:{img:'w_palm',tipDeg:-90,grip:.5,s:46,col:0xffcf4a,el:'light',fx:1},
  mantra:{img:'w_mantra',tipDeg:0,grip:.5,s:40,col:0xffd76a,el:'light',fx:1},
  dragonsoul:{img:'w_dragon',tipDeg:0,grip:.5,s:58,col:0x4fb8ff,el:'water',fx:1},
+ twinaxe:{img:'w_axehand',tipDeg:-50,grip:.22,s:50,col:0x7dffb4,el:'wind'},
+ boomaxe:{img:'w_boomaxe',tipDeg:0,grip:.5,s:46,col:0x7dffb4,el:'wind'},
+ galeaxe:{img:'w_galeaxe',tipDeg:-90,grip:.7,s:62,col:0x9fffcf,el:'wind'},
+ windfan:{img:'w_windfan',tipDeg:-90,grip:.85,s:48,col:0x9fffcf,el:'wind'},
+ skyaxe:{img:'w_skyaxe',tipDeg:-90,grip:.75,s:58,col:0xffe58a,el:'wind'},
  swordqi:{img:'w_qi',tipDeg:0,grip:.5,s:52,col:0x7fe8ff,el:'wind',fx:1},
  swordrain:{file:'dagger',tip:[0,.02,0],grip:[0,.70,0],face:[0,0,1],s:46,col:0xcfefff,el:'metal',wide:1.4},
  gourd:{file:'revive',tip:[0,1,0],grip:[0,.5,0],face:[0,0,1],s:46,col:0x8a5cff,el:'soul'},
@@ -316,12 +321,14 @@ function frameImpl(S){
  const seen=new Set();const P=S.P;
  (S.weapons||[]).forEach((w,i)=>{
   const key=G.WEAPON_KEY(w.id,w.t);let I=wInst.get(w);if(I&&I.key!==key){killInstance(I);I=null}
-  if(!I){I=makeInstance(key,true);if(!I)return;wInst.set(w,I);const sp=I.spec;if(['melee','thrust','bolt','spin','smash'].includes(S.kinds[w.id]))I.trail=new Ribbon(sp.col||0xffffff,24,.16)}
-  seen.add(w);const kind=S.kinds[w.id];let x=w.ax,y=w.ay,ang=w.hasT?w.dir:Math.atan2(w.ay-(P.y-26),w.ax-P.x),tw=.35,sc=.9+.06*(w.t-1),z=0;
+  if(!I){I=makeInstance(key,true);if(!I)return;wInst.set(w,I);const sp=I.spec;if(['melee','thrust','bolt','spin','smash','dslash','skyaxe'].includes(S.kinds[w.id]))I.trail=new Ribbon(sp.col||0xffffff,24,.16)}
+  seen.add(w);const kind0=S.kinds[w.id],kind=({dslash:'melee',wcres:'melee',wtor:'melee',skyaxe:'smash'})[kind0]||kind0;let x=w.ax,y=w.ay,ang=w.hasT?w.dir:Math.atan2(w.ay-(P.y-26),w.ax-P.x),tw=.35,sc=.9+.06*(w.t-1),z=0;
   if(w.ax===undefined)return;
   const sp=I.spec;
-  if(kind==='melee'){
-   if(w.swing>0){const k=1-w.swing/.22,e=easeOut(Math.min(1,k*1.15));ang=w.swDir-S.arcs[w.id]/2+S.arcs[w.id]*e;const r=22+18*Math.sin(k*Math.PI);x=P.x+Math.cos(ang)*r;y=P.y-22+Math.sin(ang)*r;tw=-1.1+2.2*k;sc*=1.12}
+  if(kind==='boom'){ang=S.time*5+i;tw=0;y+=Math.sin(S.time*3+i)*3-8;if(w.out>0)sc=0;else if(w.swing>0){sc*=1+.2*(w.swing/.3)}
+  }else if(kind==='melee'){
+   if(w.swing>0&&kind0==='dslash'){const k=1-w.swing/.36,h=k<.5?k*2:(k-.5)*2,e=easeOut(Math.min(1,h*1.2)),a0=S.arcs[w.id]||2.2,sd=k<.5?1:-1;ang=w.swDir+sd*(-a0/2+a0*e);const r=24+18*Math.sin(h*Math.PI);x=P.x+Math.cos(ang)*r;y=P.y-22+Math.sin(ang)*r;tw=sd*(-1.1+2.2*h);sc*=1.15}
+   else if(w.swing>0){const k=1-w.swing/.22,e=easeOut(Math.min(1,k*1.15));const a1=S.arcs[w.id]||1.6;ang=w.swDir-a1/2+a1*e;const r=22+18*Math.sin(k*Math.PI);x=P.x+Math.cos(ang)*r;y=P.y-22+Math.sin(ang)*r;tw=-1.1+2.2*k;sc*=1.12}
    else{const bob=Math.sin(S.time*3+i)*3;y+=bob;x-=Math.cos(ang)*10;y-=Math.sin(ang)*10}
   }else if(kind==='thrust'){
    if(w.swing>0){const k=1-w.swing/.25;const e=k<.18?-k/.18*.35:Math.sin((k-.18)/.82*Math.PI);ang=w.swDir;const d=14+e*82;x=P.x+Math.cos(ang)*d;y=P.y-22+Math.sin(ang)*d;tw=k*6.28}

@@ -44,7 +44,7 @@ h1,h2,h3{margin:0}
 .gem{width:14px;height:14px;transform:rotate(45deg);background:linear-gradient(135deg,#bff7ff,#36c5e8 60%,#1a6f9e);border-radius:3px;box-shadow:0 0 6px #4fe0ff}
 .hdr{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .hdr h2{font-size:22px;color:var(--gold)}
-.heroes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:640px}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;width:100%;max-width:640px}
 .hcard{background:linear-gradient(#232a3f,#151926);border:2px solid var(--line);border-radius:16px;padding:8px 6px 10px;text-align:center;cursor:pointer;position:relative}
 .hcard.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(243,201,107,.3),0 0 18px rgba(243,201,107,.35)}
 .hcard img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
@@ -229,7 +229,7 @@ const TAU=Math.PI*2;
 const G3on=()=>!!(window.G3D&&G3D.ready);
 
 /* ---------------- ASSETS ---------------- */
-const ASSET_NAMES=['boss_bloodlord','en_bloodgen','fx_bcres','fx_btor','fx_bwave','fx_circleg','fx_circlev','fx_csword','fx_bolt','fx_barrier','hero_monk','w_firespear','w_frosthalberd','w_javelin','w_soulbell','w_beads','w_vajra','w_gbell','w_palm','w_mantra','w_dragon','w_qi','w_swordrain','w_bagua3d','hero_sword','hero_spear','hero_soul','en_jiangshi','en_wolf','en_ghost','en_skeleton','en_imp','en_brute','boss_corpse','boss_soul','boss_demon',
+const ASSET_NAMES=['hero_axe','w_axehand','w_boomaxe','w_galeaxe','w_windfan','w_skyaxe','fx_wcres','fx_wtor','fx_xslash','fx_skyaxe','boss_bloodlord','en_bloodgen','fx_bcres','fx_btor','fx_bwave','fx_circleg','fx_circlev','fx_csword','fx_bolt','fx_barrier','hero_monk','w_firespear','w_frosthalberd','w_javelin','w_soulbell','w_beads','w_vajra','w_gbell','w_palm','w_mantra','w_dragon','w_qi','w_swordrain','w_bagua3d','hero_sword','hero_spear','hero_soul','en_jiangshi','en_wolf','en_ghost','en_skeleton','en_imp','en_brute','boss_corpse','boss_soul','boss_demon',
 'w_flame','w_frost','w_thunder','w_spear','w_banner','w_bagua','w_talisman','w_flyswords','bg1','bg2','bg3','keyart','ch1','ch2','ch3',
 'it_pill','it_core','it_swordheart','it_altar','it_wind','it_shell','it_lotus','it_eye','it_array','it_seal','it_pearl','it_bracer','it_demonheart','it_revive','it_fortune','it_taiji'];
 const IMG={},FLASH={};
@@ -305,6 +305,8 @@ const HEROES=[
   txt:'灵动枪修，一枪破万法。<br><b>起始：</b>蛟龙枪<br><b>天赋：</b>移速 +10%，闪避 +5%，生命 +15',txtEn:'A nimble spear maiden whose single thrust breaks every spell.<br><b>Starts with:</b> Dragon Spear<br><b>Talent:</b> Speed +10%, Dodge +5%, Max HP +15'},
  {id:'soul',img:'hero_soul',name:'魂老',en:'Elder Hun · Soul Sage',start:'banner',bonus:{spell:15,lifesteal:3,maxHp:-10,speed:-5},pool:['banner','bagua','talisman','soulbell','gourd'],
   txt:'万魂幡主，役使幽魂。<br><b>起始：</b>万魂幡<br><b>天赋：</b>法术 +15%，吸血 +3%，生命 −10，移速 −5%',txtEn:'Master of the Soul Banner who commands restless spirits.<br><b>Starts with:</b> Soul Banner<br><b>Talent:</b> Spell +15%, Lifesteal +3%, Max HP −10, Speed −5%'},
+ {id:'axe',img:'hero_axe',name:'风烈',en:'Feng Lie · Gale Axeman',start:'twinaxe',bonus:{atkspd:10,speed:5,melee:5},pool:['twinaxe','boomaxe','galeaxe','windfan','skyaxe'],
+  txt:'狂风斧客，双斧开天。<br><b>起始：</b>双风斧<br><b>天赋：</b>攻速 +10%，移速 +5%，近战 +5%',txtEn:'A wild wind axeman whose twin axes split the sky.<br><b>Starts with:</b> Twin Gale Axes<br><b>Talent:</b> Attack speed +10%, Speed +5%, Melee +5%'},
  {id:'monk',img:'hero_monk',name:'慧觉',en:'Hui Jue · Vajra Monk',start:'palm',bonus:{maxHp:25,armor:2,melee:5},pool:['palm','beads','mantra','gbell','vajra'],
   txt:'金刚武僧，佛法无边。<br><b>起始：</b>如来神掌<br><b>天赋：</b>生命 +25，护体 +2，近战 +5%',txtEn:'A Vajra warrior monk whose faith is boundless.<br><b>Starts with:</b> Buddha Palm<br><b>Talent:</b> Max HP +25, Armor +2, Melee +5%'},
 ];
@@ -342,6 +344,16 @@ const WEAPONS={
    dmg:[8,13,21,34],cd:[2.3,2.1,1.9,1.7],radius:[115,128,142,165],stun:[.25,.35,.45,.6],range:140,price:[15,31,60,102],desc:t=>T(`铃声震魂，周身眩晕 ${WEAPONS.soulbell.stun[t-1]} 秒`,`Bell pulse that stuns nearby foes for ${WEAPONS.soulbell.stun[t-1]}s`)},
  gourd:{name:'炼魂葫芦',en:'Soul Gourd',icon:'it_revive',kind:'vortex',cls:'spell',el:'soul',col:'#8a5cff',tip:-90,
    dmg:[4,6,9,15],cd:[4.2,3.8,3.4,3.0],radius:[80,90,102,118],dur:2.2,range:330,price:[17,34,65,110],desc:t=>T(`吸魂漩涡，聚拢敌人持续伤害`,`Soul vortex that pulls demons in and grinds them down`)},
+ twinaxe:{name:'双风斧',en:'Twin Gale Axes',icon:'w_axehand',kind:'dslash',cls:'melee',el:'wind',col:'#7dffb4',col2:'#fff',tip:-50,
+   dmg:[9,15,24,39],cd:[.95,.88,.8,.7],range:125,arc:2.2,price:[14,30,58,100],desc:t=>T(`双斧交叉连斩，两段风刃`,`Two crossing wind cuts in a quick X`)},
+ boomaxe:{name:'回旋风斧',en:'Gale Boomerang',icon:'w_boomaxe',kind:'boom',cls:'melee',el:'wind',col:'#7dffb4',tip:0,
+   dmg:[10,16,26,42],cd:[1.7,1.55,1.4,1.25],count:[1,1,2,3],range:300,price:[16,32,62,105],desc:t=>T(`掷出 ${WEAPONS.boomaxe.count[t-1]} 把回旋斧，去回各斩一次`,`Throws ${WEAPONS.boomaxe.count[t-1]} boomerang axe(s) that cut going out and coming back`)},
+ galeaxe:{name:'月牙风刃',en:'Crescent Gale',icon:'w_galeaxe',kind:'wcres',cls:'spell',el:'wind',col:'#9fffcf',tip:-90,
+   dmg:[10,16,26,42],cd:[1.4,1.3,1.18,1.05],count:[1,2,2,3],width:[44,50,58,68],range:400,price:[16,32,62,105],desc:t=>T(`斩出 ${WEAPONS.galeaxe.count[t-1]} 道越飞越大的月牙风刃`,`Launches ${WEAPONS.galeaxe.count[t-1]} piercing wind crescent(s) that widen as they fly`)},
+ windfan:{name:'风神扇',en:'Wind God Fan',icon:'w_windfan',kind:'wtor',cls:'spell',el:'wind',col:'#9fffcf',tip:-90,
+   dmg:[4,6,10,16],cd:[4.2,3.9,3.5,3.1],count:[1,1,2,2],radius:[52,58,66,78],dur:3.2,range:320,price:[17,34,65,110],desc:t=>T(`扇出 ${WEAPONS.windfan.count[t-1]} 道龙卷风，吸卷敌人持续伤害`,`Fans out ${WEAPONS.windfan.count[t-1]} tornado(es) that drag enemies in and shred them`)},
+ skyaxe:{name:'开天神斧',en:'Heaven-Splitting Axe',icon:'w_skyaxe',kind:'skyaxe',cls:'melee',el:'wind',col:'#ffe58a',tip:-90,
+   dmg:[26,42,68,110],cd:[3.4,3.1,2.8,2.5],len:[230,260,300,350],width:[70,80,92,108],range:330,price:[19,38,72,118],desc:t=>T(`巨型神斧从天劈落，劈开一线并眩晕`,`A giant divine axe falls from the sky, splitting a line of foes and stunning them`)},
  palm:{name:'如来神掌',en:'Buddha Palm',icon:'w_palm',kind:'palm',cls:'melee',el:'light',col:'#ffcf4a',tip:-90,
    dmg:[20,33,53,86],cd:[2.1,1.95,1.8,1.6],radius:[72,82,94,112],range:300,stun:[.3,.4,.5,.6],price:[16,32,62,105],desc:t=>T(`金色佛掌从天而降，震退眩晕`,`A giant golden palm slams down, stunning and knocking back`)},
  beads:{name:'佛珠',en:'Prayer Beads',icon:'w_beads',kind:'orbit',cls:'melee',el:'light',col:'#ffb060',tip:0,
@@ -459,7 +471,7 @@ function initWeapons(){run.weapons.forEach((w,i)=>{w.cd=rnd(0,.5);w.swing=0;w.di
 
 function startWave(){
   if(window.G3D&&G3D.clearArena&&G3D.ready){G3D.clearArena();if(G3D.clearChars)G3D.clearChars()}
-  run.wave++;enemies=[];bullets=[];eBullets=[];waves=[];hz=[];blood=[];sprs=[];teles=[];spawns=[];pickups=[];boss=null;
+  run.wave++;run.weapons.forEach(w=>w.out=0);enemies=[];bullets=[];eBullets=[];waves=[];hz=[];blood=[];sprs=[];teles=[];spawns=[];pickups=[];boss=null;
   run.waveT=0;run.waveDur=WAVE_DUR[run.wave-1];run.spawnT=1;run.isBoss=run.wave===WAVES_PER_STAGE;
   P.x=ARENA.w/2;P.y=ARENA.h/2;P.hp=P.maxHp;P.inv=1;
   initWeapons();
@@ -666,7 +678,71 @@ function orbitBeads(w,D,t,dt,spd){
     for(const e of enemies){if(e.dead||e.spawnIn>0)continue;if((e.x-bx)**2+(e.y-e.size*.35-by)**2>(e.r+13)**2)continue;const last=w.hitT.get(e)||0;if(time-last<D.cd[t])continue;w.hitT.set(e,time);
       const r=wDamage(w,D.dmg[t]);hurtEnemy(e,r.d,r.crit,{kb:{x:Math.cos(a+1.57)*120,y:Math.sin(a+1.57)*120},col:r.crit?'#ffd23a':'#ffd9a0'});hitSpark(e,'#ffb060');sfx('hit')}}
   w.hasT=true;w.ax=P.x;w.ay=P.y-18}
+/* ================= 风烈 FENG LIE · WIND AXE HERO ================= */
+function enemiesInCone(x,y,dir,r,half){return enemies.filter(e=>{if(e.dead||e.spawnIn>0)return false;const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy);if(d>r+e.r)return false;return Math.abs(angDiff(Math.atan2(dy,dx),dir))<half+e.r/(d+1)})}
+function windHit(e,w,D,t,kb,extra){const r=wDamage(w,D.dmg[t]);hurtEnemy(e,r.d,r.crit,Object.assign({kb,col:r.crit?'#ffd23a':'#c8ffe0'},extra||{}));hitSpark(e,D.col)}
+function axeFire(w,D,t,dir,tg,range){const k=D.kind,ca=Math.cos(dir),sa=Math.sin(dir);
+  if(k==='dslash'){ // 双风斧: an X of two crossing wind cuts
+    sfx('slash');w.swing=.36;w.swDir=dir;const rad=D.range+run.st.range*.35,half=D.arc/2;
+    const cut=(n)=>{const a=dir+(n?-.35:.35);spr('fx_xslash',P.x+ca*rad*.5,P.y-24+sa*rad*.5,{rot:dir+(n?.5:-.5),sx:rad*1.25,sy:rad*1.25*(n?-1:1),life:.26,max:.26,fadeIn:.02,grow:.25});
+      if(G3on())G3D.slash(P.x,P.y-22,a,rad,2.2,'',D.col);for(const e of enemiesInCone(P.x,P.y,dir,rad,half))windHit(e,w,D,t,{x:Math.cos(dir)*90,y:Math.sin(dir)*90});
+      for(let i=0;i<8;i++){const aa=dir+rnd(-half,half),rr=rnd(30,rad);part(P.x+Math.cos(aa)*rr,P.y-20+Math.sin(aa)*rr,pick(['#c8ffe0','#6fe0a0','#fff']),rnd(40,140),rnd(.2,.4),rnd(2,4),{glow:1})}};
+    cut(0);bullets.push({k:'later',t:.13,fn:()=>cut(1),life:1});return true}
+  if(k==='boom'){ // 回旋风斧: thrown axes arc out and come back, cutting twice
+    sfx('thrust');w.swing=.3;w.swDir=dir;const n=D.count[t];w.out=(w.out||0)+n;
+    for(let q=0;q<n;q++){const a=dir+(q-(n-1)/2)*.42;bullets.push({k:'boom',x:P.x+Math.cos(a)*18,y:P.y-26+Math.sin(a)*18,a,curve:(q%2?-1:1)*(n>1?.9:.6),d:0,R:range+run.st.range*.3,ph:0,w,D,t,r:22+t*2,hit:new Set(),back:0,life:4,rot:0,sx:P.x,sy:P.y})}return true}
+  if(k==='wcres'){ // 月牙风刃: crescent wind blades that pierce and widen
+    sfx('slash');w.swing=.24;w.swDir=dir;const n=D.count[t];
+    for(let q=0;q<n;q++){const a=dir+(q-(n-1)/2)*.22;bullets.push({k:'wcr',x:P.x+Math.cos(a)*24,y:P.y-24+Math.sin(a)*24,vx:Math.cos(a)*520,vy:Math.sin(a)*520,dir:a,life:(range+run.st.range)/520,max:(range+run.st.range)/520,w,D,t,r:D.width[t]/2,hit:new Set()})}return true}
+  if(k==='wtor'){ // 风神扇: a fan-wave births a tornado that wanders forward, drags foes in and tosses them
+    sfx('soul');w.swing=.4;w.swDir=dir;const n=D.count[t];
+    for(let q=0;q<n;q++){const a=dir+(q-(n-1)/2)*.6;bullets.push({k:'wtr',x:P.x+Math.cos(a)*40,y:P.y+Math.sin(a)*40,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:0,dur:D.dur,tick:0,w,D,tt:t,r:D.radius[t]+run.st.range*.3,life:1,ph:rnd(0,6)})}
+    spr('fx_wcres',P.x+ca*40,P.y-24+sa*40,{rot:dir,sx:150,sy:64,life:.3,max:.3,grow:.6,fadeIn:.02});return true}
+  if(k==='skyaxe'){ // 开天神斧: a giant spectral axe falls from heaven and splits the ground
+    sfx('roar');w.swing=.5;w.swDir=dir;const len=D.len[t]+run.st.range*.4,wd=D.width[t];
+    bullets.push({k:'sky',x:tg.x,y:tg.y,dir,len,wd,t:0,delay:.55,w,D,tt:t,life:1,done:0});spellCircle(tg.x,tg.y,wd*1.1,true,1);return true}
+  return false}
+function updateAxeBullet(b,dt){
+  if(b.k==='later'){b.t-=dt;if(b.t<=0){b.fn();b.life=0}return true}
+  if(b.k==='boom'){b.ph+=dt;b.rot+=dt*22;const R=b.R;
+    if(!b.back){b.d+=dt*(560-380*(b.d/R));const off=Math.sin(Math.min(1,b.d/R)*Math.PI)*b.curve*60;b.x=b.sx+Math.cos(b.a)*b.d-Math.sin(b.a)*off;b.y=b.sy-26+Math.sin(b.a)*b.d+Math.cos(b.a)*off;if(b.d>=R*.98){b.back=1;b.hit.clear();sfx('dash')}}
+    else{const tx=P.x,ty=P.y-26,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1,sp=200+b.ph*260;b.x+=dx/d*Math.min(d,sp*dt)+(-dy/d)*b.curve*90*dt;b.y+=dy/d*Math.min(d,sp*dt)+(dx/d)*b.curve*90*dt;if(d<26){b.life=0;b.w.out=Math.max(0,(b.w.out||1)-1);spr('fx_xslash',P.x,P.y-26,{sx:60,sy:60,life:.15,max:.15})}}
+    for(const e of enemies){if(e.dead||e.spawnIn>0||b.hit.has(e))continue;if((e.x-b.x)**2+(e.y-e.size*.4-b.y)**2<(e.r+b.r)**2){b.hit.add(e);windHit(e,b.w,b.D,b.t,{x:(e.x-b.x)*1.5,y:(e.y-b.y)*1.5})}}
+    if(Math.random()<.8)part(b.x+rnd(-8,8),b.y+rnd(-8,8),pick(['#c8ffe0','#6fe0a0']),rnd(10,40),rnd(.2,.35),rnd(2,3.5),{glow:1});
+    b.life-=dt*.25;return true}
+  if(b.k==='wcr'){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const g=1+(1-b.life/b.max)*.8;
+    for(const e of enemies){if(e.dead||e.spawnIn>0||b.hit.has(e))continue;const dx=e.x-b.x,dy=e.y-e.size*.4-b.y,u=dx*Math.cos(b.dir)+dy*Math.sin(b.dir),v=-dx*Math.sin(b.dir)+dy*Math.cos(b.dir);
+      if(Math.abs(u)<18+e.r&&Math.abs(v)<b.r*g+e.r){b.hit.add(e);windHit(e,b.w,b.D,b.t,{x:b.vx*.18,y:b.vy*.18})}}
+    if(Math.random()<.5)part(b.x+rnd(-b.r,b.r)*-Math.sin(b.dir),b.y+rnd(-b.r,b.r)*Math.cos(b.dir),'#c8ffe0',rnd(10,40),.3,rnd(2,3),{glow:1});return true}
+  if(b.k==='wtr'){b.t+=dt;const tg=nearestEnemy(b.x,b.y,360);if(tg){const dx=tg.x-b.x,dy=tg.y-b.y,d=Math.hypot(dx,dy)||1;b.vx+=(dx/d*130-b.vx)*dt*.9;b.vy+=(dy/d*130-b.vy)*dt*.9}
+    b.x=clamp(b.x+b.vx*dt,30,ARENA.w-30);b.y=clamp(b.y+b.vy*dt,30,ARENA.h-30);b.tick-=dt;const R=b.r;
+    for(const e of enemies){if(e.dead||e.spawnIn>0||e.isBoss)continue;const dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy);if(d<R*1.7&&!e.mini){const f=(1-d/(R*1.7))*260;e.x+=dx/(d||1)*f*dt;e.y+=dy/(d||1)*f*dt}}
+    if(b.tick<=0){b.tick=.32;for(const e of enemies){if(e.dead||e.spawnIn>0)continue;if((e.x-b.x)**2+(e.y-b.y)**2<(R+e.r)**2){windHit(e,b.w,b.D,b.tt,null,{slow:.3})}}}
+    if(Math.random()<.9){const a=rnd(0,TAU),r=rnd(10,R);part(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r*.6,pick(['#c8ffe0','#6fe0a0','#e8fff4']),rnd(10,30),rnd(.3,.6),rnd(2,4),{glow:1,vx:-Math.sin(a)*150,vy:Math.cos(a)*90-40})}
+    if(b.t>=b.dur)b.life=0;return true}
+  if(b.k==='sky'){b.t+=dt;if(!b.done&&b.t>=b.delay){b.done=1;const ca=Math.cos(b.dir),sa=Math.sin(b.dir);cam.shake=Math.max(cam.shake,16);hitStop=Math.max(hitStop||0,.06);sfx('boom');
+      for(const e of enemies){if(e.dead||e.spawnIn>0)continue;const dx=e.x-b.x,dy=e.y-b.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(Math.abs(u)<b.len/2+e.r&&Math.abs(v)<b.wd/2+e.r){windHit(e,b.w,b.D,b.tt,{x:-sa*Math.sign(v||1)*220,y:ca*Math.sign(v||1)*220},{stun:.35})}}
+      if(G3on()){G3D.flash(b.x,b.y,b.len*.6,'#9fffcf',.35);G3D.burst&&G3D.burst(b.x,b.y,['#c8ffe0','#ffe58a','#fff'],30,b.len*1.4,.5,4)}
+      ring(b.x,b.y,'#c8ffe0',b.len*.55,.5,8);
+      for(let i=0;i<40;i++){const u=rnd(-b.len/2,b.len/2);part(b.x+ca*u,b.y+sa*u,pick(['#a08060','#c8ffe0','#ffe58a']),rnd(60,260),rnd(.3,.7),rnd(3,7),{glow:Math.random()<.5})}}
+    if(b.t>b.delay+.55)b.life=0;return true}
+  return false}
+function drawAxe(){
+  cx.save();cx.globalCompositeOperation='lighter';
+  for(const b of bullets){
+    if(b.k==='wcr'){const im=IMG.fx_wcres;if(!im)continue;const g=1+(1-b.life/b.max)*.8;cx.save();cx.globalAlpha=Math.min(1,b.life*4);cx.translate(b.x,b.y);cx.rotate(b.dir);const h=b.r*2.6*g,w=h*im.width/im.height;cx.drawImage(im,-w*.6,-h/2,w,h);cx.restore()}
+    else if(b.k==='wtr'){const im=IMG.fx_wtor;if(!im)continue;const k=Math.min(1,b.t*4)*Math.min(1,(b.dur-b.t)*3);cx.save();cx.globalAlpha=.35*k;cx.strokeStyle='#9fffcf';cx.lineWidth=2;cx.beginPath();cx.ellipse(b.x,b.y,b.r,b.r*.6,0,0,TAU);cx.stroke();
+      for(let i=0;i<2;i++){cx.globalAlpha=k*(i?.22:.55);cx.save();cx.translate(b.x,b.y);cx.scale((i?-1:1)*(1+.07*Math.sin(b.t*10+i)),1);const h=b.r*2.1,w=h*im.width/im.height;cx.drawImage(im,-w/2+Math.sin(b.t*8+i*2)*5,-h+10,w,h);cx.restore()}cx.restore()}
+    else if(b.k==='sky'){const im=IMG.fx_skyaxe,q=Math.min(1,b.t/b.delay);
+      if(!b.done){cx.save();cx.globalCompositeOperation='source-over';cx.translate(b.x,b.y);cx.rotate(b.dir);cx.fillStyle=`rgba(160,255,200,${.08+.12*q})`;cx.fillRect(-b.len/2,-b.wd/2,b.len*q,b.wd);cx.setLineDash([10,8]);cx.strokeStyle='rgba(255,230,140,.85)';cx.lineWidth=2;cx.strokeRect(-b.len/2,-b.wd/2,b.len,b.wd);cx.setLineDash([]);cx.restore()}
+      if(im){const fall=b.done?0:Math.pow(1-q,2)*520,fade=b.done?Math.max(0,1-(b.t-b.delay)/.55):Math.min(1,q*2.5);const h=b.len*1.15,w=h*im.width/im.height;
+        cx.save();cx.globalAlpha=fade;cx.translate(b.x,b.y-fall);cx.rotate(b.dir+Math.PI/2+(b.done?0:(1-q)*.3));cx.drawImage(im,-w/2,-h*.92,w,h);cx.restore()}}}
+  cx.restore();
+  // boomerang axes: the real weapon art spinning through the air
+  for(const b of bullets){if(b.k!=='boom')continue;const im=IMG.w_boomaxe;if(!im)continue;cx.save();cx.translate(b.x,b.y);cx.rotate(b.rot);const s=b.r*2.4;cx.drawImage(im,-s/2,-s/2,s,s);cx.restore()}}
+
 function fireExtra(w,D,t,dir,tg,range){
+  if(axeFire(w,D,t,dir,tg,range))return true;
   const k=D.kind,ca=Math.cos(dir),sa=Math.sin(dir);
   if(k==='qi'){sfx('slash');w.swing=.22;w.swDir=dir;bullets.push({k:'qi',x:P.x+ca*20,y:P.y-22+sa*20,vx:ca*540,vy:sa*540,life:range/540,w,D,t,r:D.width[t]/2,hit:new Set(),dir});return true}
   if(k==='rain'){sfx('soul');w.swing=.3;w.swDir=dir;const rad=D.radius[t];for(let i=0;i<D.count[t];i++){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*rad*.75;
@@ -704,6 +780,7 @@ function hitSpark(e,col){for(let i=0;i<4;i++)part(e.x,e.y-e.size*.4,col,rnd(80,2
 function updateBullets(dt){
   for(const b of bullets){
     if(b.k==='drg'){b.ph=(b.ph||0)+dt;const sw=Math.cos(b.ph*5.5)*1.1,sp_=Math.hypot(b.vx,b.vy)||340,d0=b.dir;const a=d0+sw*.55;b.vx=Math.cos(a)*sp_;b.vy=Math.sin(a)*sp_}
+    if(updateAxeBullet(b,dt))continue;
     if(b.k==='qi'||b.k==='drg'||b.k==='jav'){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
       for(const e of enemies){if(e.dead||e.spawnIn>0||b.hit.has(e))continue;if((e.x-b.x)**2+(e.y-e.size*.4-b.y)**2<(e.r+b.r)**2){b.hit.add(e);b.last=e;
         const r=wDamage(b.w,b.D.dmg[b.t]);hurtEnemy(e,r.d,r.crit,{kb:{x:b.vx*.15,y:b.vy*.15},slow:b.k==='drg'?.35:0,col:r.crit?'#ffd23a':(b.k==='drg'?'#9fd8ff':null)});hitSpark(e,b.D.col)}}
@@ -1445,7 +1522,7 @@ function render(){
       cx.fillStyle='#1a0826';cx.beginPath();cx.ellipse(-b.r*.38,-b.r*.1,b.r*.26,b.r*.32,0,0,TAU);cx.ellipse(b.r*.38,-b.r*.1,b.r*.26,b.r*.32,0,0,TAU);cx.fill();
       cx.fillStyle='#fff';cx.beginPath();cx.arc(-b.r*.38,-b.r*.12,b.r*.09,0,TAU);cx.arc(b.r*.38,-b.r*.12,b.r*.09,0,TAU);cx.fill();cx.restore();continue}
     cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x,b.y,b.r*.55,0,TAU);cx.fill();cx.strokeStyle=b.col;cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,b.r*.8,0,TAU);cx.stroke()}
-  drawBlood();drawSprs(false);drawGeneralTele();
+  drawAxe();drawBlood();drawSprs(false);drawGeneralTele();
   if(gl3){cx.save();cx.setTransform(1,0,0,1,0,0);G3D.drawFx(cx,cv.width,cv.height);cx.restore()}
   // particles
   cx.save();cx.globalCompositeOperation='lighter';
@@ -1464,7 +1541,7 @@ function actorFor(e){
     let spin=0;
     const dur=actDur(run.lastKind);
     if(P.dashT>0)act='dash';else if(run.lastFire&&time-run.lastFire<dur){const kd=run.lastKind,el=time-run.lastFire;k=el/dur;
-      act=(h==='monk'?MONK_ACT[kd]:null)||({melee:'swing',thrust:'cast',qi:'swing',javelin:'swing',smash:'smash',palm:'cast',gbell:'raise',rain:'raise',pulse:'raise',spin:'spread'})[kd]||'cast';
+      act=(h==='monk'?MONK_ACT[kd]:null)||({dslash:'swing',boom:'swing',wcres:'swing',wtor:'spread',skyaxe:'raise',melee:'swing',thrust:'cast',qi:'swing',javelin:'swing',smash:'smash',palm:'cast',gbell:'raise',rain:'raise',pulse:'raise',spin:'spread'})[kd]||'cast';
       if(act==='swing')k=.3+el/.38*.7;if(kd==='spin'){spin=easeOut(Math.min(1,el/.38))*TAU}}
     if(!P._yaw)P._yaw=0;if(P.moving)P._yaw=Math.atan2(P.dx,P.dy);else if(act==='cast'||act==='palm'||act==='vsmash'||act==='pray')P._yaw=Math.atan2(Math.cos(run.fireDir),Math.sin(run.fireDir));
     return{obj:P,key:HERO_CH[h],x:P.x,y:P.y,size:78,yaw:P._yaw,spin,speed:P.moving?190*(1+run.st.speed/100):0,act,actK:k,hurt:P.hurtT>0?P.hurtT*.7:0,flash:P.hurtT>.25?.6:0,animRate:P.moving?1+run.st.speed/200:1,trail:false}}
