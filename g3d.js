@@ -390,7 +390,9 @@ function frameImpl(S){
   if(!I){I={};if(b.k==='fly'){I.m=makeInstance('flyone',true);I.trail=new Ribbon(0x9fe4ff,14,.12)}
    else if(b.k==='tal'){I.m=makeInstance('talisman',true)}
    else if(b.k==='qi'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_qi',0xbff6ff));I.f.frustumCulled=false;fScene.add(I.f);I.trail=new Ribbon(0x7fe8ff,10,.12)}
-   else if(b.k==='drg'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_dragon',0xbfe4ff));I.f.frustumCulled=false;fScene.add(I.f)}
+   else if(b.k==='drg'){const N=40,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*2*3),3));const uv=new Float32Array((N+1)*2*2);
+     for(let i=0;i<=N;i++){const u=1-i/N;uv.set([u,1,u,0],i*4)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));const ix=[];for(let i=0;i<N;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);
+     I.f=new THREE.Mesh(g,fxMat(TEX('fx_dragon2')?'fx_dragon2':'fx_dragon',0xd8f0ff));I.f.frustumCulled=false;fScene.add(I.f);I.hist=[];I.N=N}
    else if(b.k==='man'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_mantra',0xffe9a0));I.f.frustumCulled=false;fScene.add(I.f);I.trail=new Ribbon(0xffc040,12,.18,1)}
    else if(b.k==='palm'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_palm',0xffe7a0));I.f.frustumCulled=false;fScene.add(I.f);
     I.seal=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_mantra',0xffd76a));I.seal.frustumCulled=false;fScene.add(I.seal)}
@@ -406,7 +408,16 @@ function frameImpl(S){
   else if(b.k==='tal'&&I.m){placeInst(I.m,b.x,b.y,b.rot,b.rot*.7,1.1,b.y+80);I.m.glowMat.uniforms.uI.value=1.6;if(Math.random()<.7)G.particle(b.x,b.y,'#ffe55c',rnd(-20,20),rnd(-20,20),.35,rnd(2,4))}
   else if(b.k==='qi'&&I.f){const a=Math.atan2(b.vy,b.vx);I.f.position.set(b.x,-b.y,0);I.f.rotation.z=-a+Math.PI/2;const w2=b.r*3.2;I.f.scale.set(w2,w2,1);I.f.material.uniforms.uA.value=Math.min(1,b.life*4);
    const nx=-Math.sin(a)*b.r*.8,ny=Math.cos(a)*b.r*.8;I.trail.push(b.x-Math.cos(a)*10+nx,b.y-Math.sin(a)*10+ny,b.x-Math.cos(a)*10-nx,b.y-Math.sin(a)*10-ny,S.time);I.trail.update(S.time)}
-  else if(b.k==='drg'&&I.f){const a=Math.atan2(b.vy,b.vx),left=Math.cos(a)<0;I.f.position.set(b.x,-b.y,0);I.f.rotation.z=-a;const sz=b.r*3.4;I.f.scale.set(sz,left?-sz:sz,1);I.f.material.uniforms.uA.value=Math.min(1,b.life*3)*(0.85+.15*Math.sin(S.time*30))}
+  else if(b.k==='drg'&&I.f){ // body follows the exact path the head travelled → it slithers like a real loong
+   const H=I.hist;H.unshift({x:b.x,y:b.y});const L=b.r*11,wid=b.r*2.3;let acc=0;const pos=I.f.geometry.attributes.position,N=I.N;
+   const pts=[];let j=0;for(let i=0;i<=N;i++){const want=i/N*L;while(j<H.length-1&&acc+Math.hypot(H[j+1].x-H[j].x,H[j+1].y-H[j].y)<want){acc+=Math.hypot(H[j+1].x-H[j].x,H[j+1].y-H[j].y);j++}
+     let x,y;if(j<H.length-1){const seg=Math.hypot(H[j+1].x-H[j].x,H[j+1].y-H[j].y)||1,f=(want-acc)/seg;x=H[j].x+(H[j+1].x-H[j].x)*f;y=H[j].y+(H[j+1].y-H[j].y)*f}else{const a=Math.atan2(b.vy,b.vx);const ex=want-acc;x=H[H.length-1].x-Math.cos(a)*ex;y=H[H.length-1].y-Math.sin(a)*ex}pts.push(x,y)}
+   if(H.length>400)H.length=400;
+   for(let i=0;i<=N;i++){const px=pts[i*2],py=pts[i*2+1],qx=pts[Math.min(N,i+1)*2]-pts[Math.max(0,i-1)*2],qy=pts[Math.min(N,i+1)*2+1]-pts[Math.max(0,i-1)*2+1],l=Math.hypot(qx,qy)||1;
+     const t=i/N,w=wid*(t<.12?.85+t:1-.75*Math.pow(t,1.6))*(1+.06*Math.sin(S.time*14-i*.6));const left=(b.vx<0);const nx=-qy/l*w*(left?-1:1),ny=qx/l*w*(left?-1:1);
+     pos.setXYZ(i*2,px+nx,-(py+ny),0);pos.setXYZ(i*2+1,px-nx,-(py-ny),0)}
+   pos.needsUpdate=true;I.f.geometry.computeBoundingSphere();I.f.position.set(0,0,0);I.f.rotation.set(0,0,0);I.f.scale.set(1,1,1);
+   I.f.material.uniforms.uA.value=Math.min(1,b.life*3)*(0.9+.1*Math.sin(S.time*30))}
   else if(b.k==='man'&&I.f){I.f.position.set(b.x,-b.y,0);I.f.rotation.z=b.rot;I.f.scale.setScalar(30);const a=Math.atan2(b.vy,b.vx),nx=-Math.sin(a)*6,ny=Math.cos(a)*6;I.trail.push(b.x+nx,b.y+ny,b.x-nx,b.y-ny,S.time);I.trail.update(S.time)}
   else if(b.k==='palm'&&I.f){const pre=Math.min(1,b.t/b.delay),post=b.t>b.delay?(b.t-b.delay)/.35:0;const r=b.r;
    const sc=post>0?r*2.3*(1+post*.25):r*(4.2-1.9*pre*pre);I.f.position.set(b.x,-(b.y-r*.35*(1-pre)),0);I.f.scale.set(sc,sc,1);I.f.material.uniforms.uA.value=post>0?Math.max(0,1-post):pre;
@@ -756,6 +767,36 @@ function beastPose(p,A,t,mv){const act=A.act,k=A.actK||0,R=p.aR,L=p.aL;
  else if(act==='cast'){p.spRx=.3;p.hdRx=-.35;R.fwd=1.3;R.el=.4;R.out=.2;R.wr=-.4;L.fwd=-.3;L.el=1.2;L.out=.4}
 }
 
+/* ---- demon wings: bat-wing membrane with finger bones, flapped procedurally ---- */
+let WING_TEX=null;
+function wingTex(){if(WING_TEX)return WING_TEX;const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,256,256,0);g.addColorStop(0,'#2a0006');g.addColorStop(.5,'#7a0c18');g.addColorStop(1,'#c8202e');x.fillStyle=g;x.fillRect(0,0,256,256);
+ x.strokeStyle='rgba(255,120,120,.35)';x.lineWidth=2;for(let i=0;i<26;i++){x.beginPath();let px=0,py=256;x.moveTo(px,py);for(let s=0;s<6;s++){px+=rnd(20,50);py-=rnd(20,50);x.lineTo(px,py)}x.stroke()}
+ WING_TEX=new THREE.CanvasTexture(c);WING_TEX.colorSpace=THREE.SRGBColorSpace;return WING_TEX}
+function wingMesh(col){ // right wing in +x; root at origin. Fingers fan out; scalloped membrane between them
+ const tips=[[1.05,.62],[1.18,.18],[.95,-.22],[.55,-.45]],arm=[.42,.38];
+ const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(arm[0],arm[1]);sh.lineTo(tips[0][0],tips[0][1]);
+ for(let i=1;i<tips.length;i++){const a=tips[i-1],b=tips[i];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const ix=mx-(mx-arm[0])*.38,iy=my-(my-arm[1])*.38;sh.quadraticCurveTo(ix,iy,b[0],b[1])}
+ sh.quadraticCurveTo(.2,-.25,0,-.05);sh.lineTo(0,0);
+ const geo=new THREE.ShapeGeometry(sh,10);const uv=geo.attributes.uv,P=geo.attributes.position;for(let i=0;i<P.count;i++)uv.setXY(i,(P.getX(i)+.1)/1.3,(P.getY(i)+.5)/1.2);
+ const mat=new THREE.MeshStandardMaterial({map:wingTex(),color:col||0xffffff,side:THREE.DoubleSide,roughness:.55,metalness:.1,emissive:new THREE.Color(0x300004)});
+ const g=new THREE.Group();const mem=new THREE.Mesh(geo,mat);g.add(mem);
+ const bm=new THREE.MeshStandardMaterial({color:0x1a0a08,roughness:.4,metalness:.3});
+ const bone=(a,b,r)=>{const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],0),l=v.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r,l,6),bm);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,.004);m.rotation.z=Math.atan2(v.y,v.x)-Math.PI/2;g.add(m)};
+ bone([0,0],arm,.035);for(const t of tips)bone(arm,t,.018);
+ const claw=new THREE.Mesh(new THREE.ConeGeometry(.04,.14,6),bm);claw.position.set(arm[0]+.02,arm[1]+.07,0);g.add(claw);
+ return{g,mats:[mat,bm]}}
+function attachWings(I,col){const W={L:new THREE.Group(),R:new THREE.Group()};const r=wingMesh(col),l=wingMesh(col);W.R.add(r.g);l.g.scale.x=-1;W.L.add(l.g);
+ W.root=new THREE.Group();W.root.add(W.L,W.R);I.yaw.add(W.root);W.ph=Math.random()*6;I.wings=W}
+const _wv=new THREE.Vector3();
+function updateWings(I,A,dt,sc){const W=I.wings,o=A.wings;const b=I.bones.Spine2||I.bones.Spine1;if(!b)return;
+ b.getWorldPosition(_wv);I.yaw.worldToLocal(_wv);W.root.position.set(_wv.x,_wv.y+sc*.03,_wv.z-sc*.09);
+ const fly=o.fly,act=A.act;const rate=fly?9:act==='spread'?5:2.2;W.ph+=dt*rate;const s=Math.sin(W.ph);
+ let open,beat;if(fly||act==='spread'||act==='air'){open=1;beat=.55*s}else if(act==='raise'){open=.9;beat=.2*s}else{open=.35+.06*s;beat=.06*s}
+ W.open=(W.open||0)+(open-(W.open||0))*Math.min(1,dt*6);const sz=sc*(.4+.16*W.open);
+ for(const [g,sg] of [[W.R,1],[W.L,-1]]){g.scale.setScalar(sz);g.rotation.set(0,0,0);g.rotation.order='YZX';
+  g.rotation.y=sg*(-1.15+.95*W.open);g.rotation.z=sg*(.15+beat);g.rotation.x=-.25}}
+
 G.charsReady=()=>charsReady;
 G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};
 G.hasChar=k=>!!G.CHARS[k];
@@ -767,7 +808,9 @@ G.syncChars=(S)=>{
   const tp=targetPose(I,A,I.t);if(!A.frozen){const sdt=Math.min(dt,1/20),n=Math.ceil(sdt/(1/120));for(let q=0;q<n;q++)springPose(I,tp,sdt/n,A.act?1.7:1);clampPose(I.p);I.p.tail=tp.tail}
   applyPose(I,I.p);
   I.yawV=angTo(I.yawV,A.yaw,Math.min(1,dt*(A.act==='charge'||A.act==='dash'?20:10)));
-  const sc=A.size;I.outer.position.set(A.x,-(A.y-(A.z||0)),A.y);I.outer.rotation.x=.3+(A.tilt||0);I.yaw.rotation.y=I.yawV+(A.spin||0);
+  const sc=A.size;I.outer.position.set(A.x,-(A.y-(A.z||0)),A.y);
+  if(A.wings){if(!I.wings)attachWings(I,A.wings.col);updateWings(I,A,dt,sc)}
+  if(A.tint&&!I.tinted){I.tinted=1;I.mat.color.setHex(A.tint)}I.outer.rotation.x=.3+(A.tilt||0);I.yaw.rotation.y=I.yawV+(A.spin||0);
   I.model.scale.set(sc*(A.sx||1),sc*(A.sy||1),sc*(A.sx||1));
   const m=I.mat;const fl=A.flash||0;
   if(fl>0)m.emissive.setRGB(fl,fl,fl);else if(A.frozen)m.emissive.setRGB(.15,.35,.5);else if(A.burn)m.emissive.setRGB(.35*Math.random()+.1,.08,0);else if(A.enrage)m.emissive.setRGB(.25+.1*Math.sin(S.time*10),0,0);else m.emissive.setRGB(0,0,0);
@@ -802,6 +845,8 @@ G.previewChar=(key,canvas,t,pose)=>{if(!charsReady||!G.CHARS[key])return false;l
  if(!I){const C=G.CHARS[key];const model=skClone(C.root);const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace('mixamorig','')]=o;if(o.isSkinnedMesh)o.frustumCulled=false});
   const holder=new THREE.Group();const yaw=new THREE.Group();holder.add(yaw);yaw.add(model);model.position.y=-.5;I=PVC[key]={base:C,bones:B,model,yaw,outer:holder,p:newPose(),seed:.3}}
  const tp=targetPose(I,pose||{},t);if(pose&&pose.ovr)for(const k in pose.ovr){if(typeof pose.ovr[k]==='object')Object.assign(tp[k],pose.ovr[k]);else tp[k]=pose.ovr[k]}applyPose(I,tp);I.yaw.rotation.y=pose&&pose.yawV!==undefined?pose.yawV:Math.sin(t*.6)*.5;
+ if(pose&&pose.wings){if(!I.wings)attachWings(I,pose.wings.col);I.outer.updateMatrixWorld(true);for(let q=0;q<20;q++)updateWings(I,pose,.05,1)}
+ if(pose&&pose.tint&&!I.tinted){I.tinted=1;I.model.traverse(o=>{if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.setHex(pose.tint)}})}
  pScene.add(I.outer);const S=canvas.width;R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(0,0,S/pr,S/pr);R.setScissor(0,0,S/pr,S/pr);R.setClearColor(0,0);R.clear();
  pCam.position.set(0,.02,2.05);pCam.lookAt(0,0,0);R.render(pScene,pCam);R.setScissorTest(false);R.setViewport(0,0,W,H);pCam.position.set(0,.15,3.2);pCam.lookAt(0,0,0);
  const c=canvas.getContext('2d');c.clearRect(0,0,S,S);c.drawImage(R.domElement,0,R.domElement.height-S,S,S,0,0,S,S);pScene.remove(I.outer);return true};
