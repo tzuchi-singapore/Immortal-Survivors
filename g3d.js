@@ -392,7 +392,7 @@ function frameImpl(S){
    else if(b.k==='qi'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_qi',0xbff6ff));I.f.frustumCulled=false;fScene.add(I.f);I.trail=new Ribbon(0x7fe8ff,10,.12)}
    else if(b.k==='drg'){const N=40,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*2*3),3));const uv=new Float32Array((N+1)*2*2);
      for(let i=0;i<=N;i++){const u=1-i/N;uv.set([u,1,u,0],i*4)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));const ix=[];for(let i=0;i<N;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);
-     I.f=new THREE.Mesh(g,fxMat(TEX('fx_dragon2')?'fx_dragon2':'fx_dragon',0xd8f0ff));I.f.frustumCulled=false;fScene.add(I.f);I.hist=[];I.N=N}
+     I.f=new THREE.Mesh(g,fxMat(TEX('fx_dragon2')?'fx_dragon2':'fx_dragon',0xd8f0ff));I.f.frustumCulled=false;fScene.add(I.f);I.hist=[];I.N=N;if(G.DRAGON){I.dr=makeDragon();mScene.add(I.dr.outer)}}
    else if(b.k==='man'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_mantra',0xffe9a0));I.f.frustumCulled=false;fScene.add(I.f);I.trail=new Ribbon(0xffc040,12,.18,1)}
    else if(b.k==='palm'){I.f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_palm',0xffe7a0));I.f.frustumCulled=false;fScene.add(I.f);
     I.seal=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('fx_mantra',0xffd76a));I.seal.frustumCulled=false;fScene.add(I.seal)}
@@ -417,7 +417,17 @@ function frameImpl(S){
      const t=i/N,w=wid*(t<.12?.85+t:1-.75*Math.pow(t,1.6))*(1+.06*Math.sin(S.time*14-i*.6));const left=(b.vx<0);const nx=-qy/l*w*(left?-1:1),ny=qx/l*w*(left?-1:1);
      pos.setXYZ(i*2,px+nx,-(py+ny),0);pos.setXYZ(i*2+1,px-nx,-(py-ny),0)}
    pos.needsUpdate=true;I.f.geometry.computeBoundingSphere();I.f.position.set(0,0,0);I.f.rotation.set(0,0,0);I.f.scale.set(1,1,1);
-   I.f.material.uniforms.uA.value=Math.min(1,b.life*3)*(0.9+.1*Math.sin(S.time*30))}
+   I.f.material.uniforms.uA.value=Math.min(1,b.life*3)*(I.dr?.28:(0.9+.1*Math.sin(S.time*30)));
+   if(I.dr){const d=I.dr,D=G.DRAGON,Ls=b.r*10.5,H=I.hist;
+    const at=(sd)=>{let acc=0;for(let j=0;j<H.length-1;j++){const sl=Math.hypot(H[j+1].x-H[j].x,H[j+1].y-H[j].y);if(acc+sl>=sd&&sl>1e-6){const f=(sd-acc)/sl;return{x:H[j].x+(H[j+1].x-H[j].x)*f,y:H[j].y+(H[j+1].y-H[j].y)*f,a:Math.atan2(-(H[j].y-H[j+1].y),H[j].x-H[j+1].x)}}acc+=sl}
+      const a0=Math.atan2(-b.vy,b.vx),l=H[H.length-1],ex=sd-acc;return{x:l.x-Math.cos(a0)*ex,y:l.y+Math.sin(a0)*ex,a:a0}};
+    const sOf=x=>(D.xHead-x)*Ls,r=at(sOf(D.xRoot));const left=Math.cos(r.a)<0,sg=left?-1:1;
+    d.flip.rotation.y=left?Math.PI:0;d.outer.rotation.z=left?r.a-Math.PI:r.a;d.model.scale.setScalar(Ls);d.model.position.set(0,-.12*Ls,0);
+    d.outer.position.set(r.x,-r.y,b.y+60);d.outer.visible=b.life>0;
+    const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));const bend={};let prev=r.a;
+    for(const n of D.chain){const p=at(sOf(D.meta[n].x));bend[n]=-sg*DSG*wrap(p.a-prev);prev=p.a}
+    prev=r.a;for(const n of D.neck){const p=at(sOf(D.meta[n].x));bend[n]=sg*DSG*wrap(p.a-prev);prev=p.a}
+    const sc=Math.min(1,(1.2-b.life)*6+.2,b.life*4);d.outer.scale.setScalar(Math.max(.01,sc));poseDragon(d,dt,Math.hypot(b.vx,b.vy),bend)}}
   else if(b.k==='man'&&I.f){I.f.position.set(b.x,-b.y,0);I.f.rotation.z=b.rot;I.f.scale.setScalar(30);const a=Math.atan2(b.vy,b.vx),nx=-Math.sin(a)*6,ny=Math.cos(a)*6;I.trail.push(b.x+nx,b.y+ny,b.x-nx,b.y-ny,S.time);I.trail.update(S.time)}
   else if(b.k==='palm'&&I.f){const pre=Math.min(1,b.t/b.delay),post=b.t>b.delay?(b.t-b.delay)/.35:0;const r=b.r;
    const sc=post>0?r*2.3*(1+post*.25):r*(4.2-1.9*pre*pre);I.f.position.set(b.x,-(b.y-r*.35*(1-pre)),0);I.f.scale.set(sc,sc,1);I.f.material.uniforms.uA.value=post>0?Math.max(0,1-post):pre;
@@ -430,7 +440,7 @@ function frameImpl(S){
    const a=Math.atan2(b.vy,b.vx),nx=-Math.sin(a)*7,ny=Math.cos(a)*7;I.trail.push(b.x+nx,b.y+ny,b.x-nx,b.y-ny,S.time);I.trail.update(S.time);
    if(Math.random()<.5)G.particle(b.x,b.y,'#c58cff',rnd(-20,20),rnd(-20,20),.4,rnd(2,4),{drag:2})}
  });
- for(const [b,I] of bInst)if(!bseen.has(b)){if(I.m)killInstance(I.m);if(I.f){fScene.remove(I.f);I.f.material.dispose()}if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}
+ for(const [b,I] of bInst)if(!bseen.has(b)){if(I.m)killInstance(I.m);if(I.dr)mScene.remove(I.dr.outer);if(I.f){fScene.remove(I.f);I.f.material.dispose()}if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}
   if(I.trail){const tr=I.trail;const t0=S.time;FX_TRAILS.push({tr,t0})}bInst.delete(b)}
  for(let i=FX_TRAILS.length-1;i>=0;i--){const f=FX_TRAILS[i];f.tr.update(S.time);if(S.time-f.t0>.4){f.tr.dispose();FX_TRAILS.splice(i,1)}}
  updateFx(dt);updateParticles(dt);
@@ -455,7 +465,7 @@ G.bell=(x,y,k,on)=>{if(!G.ready)return;
   if(bellMesh)bellMesh.visible=false;if(Math.random()<.25){const a=rnd(0,TAU);G.particle(x+Math.cos(a)*50,y-rnd(0,90),'#ffe08a',0,-rnd(10,40),.6,rnd(2,3.5),{drag:1})}return}if(!bellMesh){bellMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fxMat('w_gbell',0xffd27a));bellMesh.frustumCulled=false;fScene.add(bellMesh)}
  bellMesh.visible=on;if(!on)return;const s=130*(1+.05*Math.sin(k*30));bellMesh.position.set(x,-(y-30),0);bellMesh.scale.set(s,s,1);bellMesh.material.uniforms.uA.value=.55*Math.min(1,k*6)};
 G.clearArena=()=>{if(bellMesh)bellMesh.visible=false;if(bell3){bell3.solid.visible=bell3.rim.visible=false}bellOn=false;for(const [w,I] of wInst){killInstance(I);if(w._beam){fScene.remove(w._beam);fScene.remove(w._ring);w._beam=null}}wInst.clear();
- for(const [b,I] of bInst){if(I.m)killInstance(I.m);if(I.f)fScene.remove(I.f);if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}if(I.trail)I.trail.dispose()}bInst.clear();
+ for(const [b,I] of bInst){if(I.m)killInstance(I.m);if(I.dr)mScene.remove(I.dr.outer);if(I.f)fScene.remove(I.f);if(I.seal)fScene.remove(I.seal);if(I.s){fScene.remove(I.s);fScene.remove(I.c)}if(I.trail)I.trail.dispose()}bInst.clear();
  FX.forEach(f=>fScene.remove(f.m));FX.length=0;pts.length=0;FX_TRAILS.forEach(f=>f.tr.dispose());FX_TRAILS.length=0};
 G._fs=()=>fScene;
 G.drawModels=(ctx,cw,ch,layer)=>{if(!G.ready)return;
@@ -507,6 +517,8 @@ const CH_OPTS={
  c_zombie:{hop:1},c_wolf:{beast:1},c_imp:{reach:.1},c_purple:{weapon:'R',reach:.13},c_emperor:{reach:.14},
  c_ghost:{ghost:1},
  c_monk:{monk:1,reach:.12},
+ c_bloodlord:{weapon:'R',reach:.12,wingRig:1},
+ c_bloodgen:{weapon:'R',reach:.12,wreach:.07,tipUp:1,caps:[{a:[-.25,0,.07],b:[-.315,.96,.17],r:.05,bone:'RightHand'}]},
 };
 G.CHARS={};let charsReady=false;
 const DRIVEN=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Tail1','Tail2','Tail3'];
@@ -519,6 +531,22 @@ function modelPos(sm){const P=sm.geometry.attributes.position,out=new Float32Arr
 function skinOf(root){let sm=null;root.traverse(o=>{if(o.isSkinnedMesh)sm=o});return sm}
 function boneIndex(sm){const m={};sm.skeleton.bones.forEach((b,i)=>m[b.name.replace('mixamorig','')]=i);return m}
 function setW(si,sw,v,idx){si.setXYZW(v,idx,0,0,0);sw.setXYZW(v,1,0,0,0)}
+
+/* ---- Daniel's Tripo Demon Lord: the wings were skinned to the head; give each wing its own bone off the chest ---- */
+function addWingBones(sm){
+ sm.updateMatrixWorld(true);const sk=sm.skeleton,B={};sk.bones.forEach(b=>B[b.name.replace('mixamorig','')]=b);const sp=B.Spine2;
+ const MP=modelPos(sm),g=sm.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,P=g.attributes.position;
+ const si2=sk.bones.indexOf(sp),deq=new THREE.Matrix4().copy(sp.matrixWorld).multiply(sk.boneInverses[si2]);
+ const mk=(name,x)=>{const b=new THREE.Bone();b.name=name;const w=V3(x,.6,-.13);sp.add(b);sp.updateMatrixWorld(true);b.position.copy(sp.worldToLocal(w.clone()));b.updateMatrixWorld(true);return b};
+ const bL=mk('WingL',.13),bR=mk('WingR',-.13);
+ const bones=[...sk.bones,bL,bR],inv=[...sk.boneInverses,new THREE.Matrix4().copy(bL.matrixWorld).invert().multiply(deq),new THREE.Matrix4().copy(bR.matrixWorld).invert().multiply(deq)];
+ const iL=bones.length-2,iR=bones.length-1;let n=0;
+ const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+ for(let i=0;i<P.count;i++){const x=MP[i*3],y=MP[i*3+1],z=MP[i*3+2],ax=Math.abs(x);if(y<.42||y>.95)continue;
+  let w=0;if(z<0)w=Math.max(w,ss(.12,.2,ax));if(z<-.12)w=Math.max(w,ss(.07,.15,ax)*ss(-.1,-.14,z));if(w<=0)continue;n++;
+  const id=[0,1,2,3].map(k=>si.getComponent(i,k)),wt=[0,1,2,3].map(k=>sw.getComponent(i,k)*(1-w));let m=0;for(let k=1;k<4;k++)if(wt[k]<wt[m])m=k;
+  id[m]=x>0?iL:iR;wt[m]=w;const sum=wt.reduce((a,b)=>a+b,0)||1;si.setXYZW(i,...id);sw.setXYZW(i,...wt.map(v=>v/sum))}
+ si.needsUpdate=sw.needsUpdate=true;sm.bind(new THREE.Skeleton(bones,inv),sm.bindMatrix);return n}
 function fixWeights(sm,o){
  const g=sm.geometry,P=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,B=boneIndex(sm),bones=sm.skeleton.bones,MP=modelPos(sm);
  sm.updateMatrixWorld(true);const bp=n=>bones[B[n]].getWorldPosition(new THREE.Vector3());
@@ -602,7 +630,7 @@ function buildGhost(gltf){
 
 function prepChar(key,gltf){
  const o=CH_OPTS[key]||{};let root=gltf.scene;let info={};
- if(o.ghost)root=buildGhost(gltf);else{const sm=skinOf(root);info=fixWeights(sm,o)}
+ if(o.ghost)root=buildGhost(gltf);else{const sm=skinOf(root);info=fixWeights(sm,o);if(o.wingRig)info.wing=addWingBones(sm)}
  root.updateMatrixWorld(true);const sm=skinOf(root);const B={};sm.skeleton.bones.forEach(b=>B[b.name.replace('mixamorig','')]=b);
  const bindW={},bindPos={};for(const n in B){bindW[n]=B[n].getWorldQuaternion(Q());bindPos[n]=B[n].getWorldPosition(new THREE.Vector3())}
  // parent info for driven bones
@@ -617,7 +645,7 @@ function prepChar(key,gltf){
  // weapon tip: farthest vertex carried (>=.55) by the weapon hand or its children
  let blade=null;if(o.weapon){const hand=(o.weapon==='L'?'Left':'Right')+'Hand';const hb=B[hand];const ids=new Set();hb.traverse(c=>{const i=sm.skeleton.bones.indexOf(c);if(i>=0)ids.add(i)});
   const g=sm.geometry,P=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,MP=modelPos(sm);let best=0,tip=null;const hp=bindPos[hand];const v=new THREE.Vector3();
-  for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(ids.has(si.getComponent(i,k)))w+=sw.getComponent(i,k);if(w<.55)continue;v.fromArray(MP,i*3);const d=v.distanceTo(hp);if(d>best){best=d;tip=v.clone()}}
+  for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(ids.has(si.getComponent(i,k)))w+=sw.getComponent(i,k);if(w<.55)continue;v.fromArray(MP,i*3);if(o.tipUp&&v.y<hp.y+.05)continue;const d=v.distanceTo(hp);if(d>best){best=d;tip=v.clone()}}
   if(tip&&best>.12){const inv=new THREE.Matrix4().copy(hb.matrixWorld).invert();const mid=hp.clone().lerp(tip,.45);
    blade={dir:tip.clone().sub(hp).normalize(),len:best,hand,tipLocal:tip.clone().applyMatrix4(inv),midLocal:mid.applyMatrix4(inv)}}}
  G.CHARS[key]={key,root,o,bindW,bindPos,meta,order,arm,blade,hipsParentInv,info,hipsBind:B.Hips.position.clone()};
@@ -797,6 +825,16 @@ function updateWings(I,A,dt,sc){const W=I.wings,o=A.wings;const b=I.bones.Spine2
  for(const [g,sg] of [[W.R,1],[W.L,-1]]){g.scale.setScalar(sz);g.rotation.set(0,0,0);g.rotation.order='YZX';
   g.rotation.y=sg*(-1.15+.95*W.open);g.rotation.z=sg*(.15+beat);g.rotation.x=-.25}}
 
+function flapBones(I,A,dt){const C=I.base;if(!C.wingAx){const qi=C.bindW.Spine2.clone().invert();C.wingAx={z:V3(0,0,1).applyQuaternion(qi),y:V3(0,1,0).applyQuaternion(qi),x:V3(1,0,0).applyQuaternion(qi)}}
+ const o=A.wings||{},act=A.act,fly=o.fly;const W=I.wst||(I.wst={ph:Math.random()*6,open:0});
+ const rate=fly?8.5:act==='spread'?5:act==='raise'?3.5:1.6;W.ph+=dt*rate;const s=Math.sin(W.ph),c=Math.cos(W.ph);
+ const tgt=fly||act==='spread'||act==='air'?1:act==='raise'||act==='charge'?.7:act==='crouch'||act==='windup'?.5:.15;W.open+=(tgt-W.open)*Math.min(1,dt*5);
+ // downstroke is fast & powerful, upstroke slower: skew the sine
+ const beat=(fly?.75:act==='spread'?.45:.08)*(s>0?s:s*.6)*W.open+.04*Math.sin(W.ph*.5);
+ for(const [n,sg] of [['WingL',1],['WingR',-1]]){const b=I.bones[n];if(!b)continue;
+  const q=Q().setFromAxisAngle(C.wingAx.z,sg*(beat+.25*W.open-.05)).multiply(Q().setFromAxisAngle(C.wingAx.y,-sg*(.55*(1-W.open)-.15*W.open+.12*c*W.open*(fly?1:0)))).multiply(Q().setFromAxisAngle(C.wingAx.x,-.1*W.open));
+  b.quaternion.copy(q)}}
+
 G.charsReady=()=>charsReady;
 G.lowQuality=()=>{if(G._low)return;G._low=true;pr=1;R.setPixelRatio(1);resize();console.log('G3D: low quality mode')};
 G.hasChar=k=>!!G.CHARS[k];
@@ -809,7 +847,7 @@ G.syncChars=(S)=>{
   applyPose(I,I.p);
   I.yawV=angTo(I.yawV,A.yaw,Math.min(1,dt*(A.act==='charge'||A.act==='dash'?20:10)));
   const sc=A.size;I.outer.position.set(A.x,-(A.y-(A.z||0)),A.y);
-  if(A.wings){if(!I.wings)attachWings(I,A.wings.col);updateWings(I,A,dt,sc)}
+  if(A.wings){if(I.bones.WingL)flapBones(I,A,dt);else{if(!I.wings)attachWings(I,A.wings.col);updateWings(I,A,dt,sc)}}
   if(A.tint&&!I.tinted){I.tinted=1;I.mat.color.setHex(A.tint)}I.outer.rotation.x=.3+(A.tilt||0);I.yaw.rotation.y=I.yawV+(A.spin||0);
   I.model.scale.set(sc*(A.sx||1),sc*(A.sy||1),sc*(A.sx||1));
   const m=I.mat;const fl=A.flash||0;
@@ -831,7 +869,7 @@ function weaponTrail(I,A,time){const bl=I.base.blade;const hb=I.bones[bl.hand];i
 G.clearChars=()=>{for(const [o,I] of cInst){mScene.remove(I.outer);if(I.trail)I.trail.dispose()}cInst.clear();dying.forEach(I=>mScene.remove(I.outer));dying.length=0};
 
 /* ---- loading ---- */
-const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_monk','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
+const CHAR_FILES=['c_warrior','c_chibi','c_sage','c_monk','c_bloodlord','c_bloodgen','c_zombie','c_wolf','c_ghost','c_skeleton','c_imp','c_purple','c_demonwarrior','c_skking','c_emperor'];
 G.charProgress=0;
 async function loadChars(){
  while(!G.ready&&!G.failed)await new Promise(r=>setTimeout(r,200));if(G.failed)return;
@@ -840,12 +878,39 @@ async function loadChars(){
  charsReady=Object.keys(G.CHARS).length>0;
 }
 loadChars();
+/* ---- Daniel's rigged Tripo loong: a travelling wave runs head→tail down the spine chain ---- */
+G.DRAGON=null;let DSG=-1;G._dsg=v=>DSG=v;
+(async()=>{try{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const t=await (await fetch('chars/c_dragon.json')).text();const g=await L.parseAsync(t,'chars/');
+ const root=g.scene;root.updateMatrixWorld(true);const sm=skinOf(root);const B={};sm.skeleton.bones.forEach(b=>B[b.name.replace(/^tripo::|^tripo/,'')]=b);
+ const bw={};for(const n in B)bw[n]=B[n].getWorldQuaternion(Q());const ax=(n,v)=>v.clone().applyQuaternion(bw[n].clone().invert());
+ const chain=['Spine_0','Spine_1','Spine_2','Spine_3','Spine_4','Spine_5','Tail_0','Tail_1','Tail_2','Tail_3'].filter(n=>B[n]);
+ const neck=['Head_0','Head_1','Head_2','Head_3','Head_4'].filter(n=>B[n]);
+ const limbs=['0_Right_Limb_0','0_Left_Limb_0','1_Right_Limb_0','1_Left_Limb_0'].filter(n=>B[n]);
+ const knees=['0_Right_Limb_1','0_Left_Limb_1','1_Right_Limb_1','1_Left_Limb_1'].filter(n=>B[n]);
+ const whisk=Object.keys(B).filter(n=>/^bone_(1[6-9]|2\d|3[0-7])$/.test(n));
+ const meta={};for(const n of [...chain,...neck,...limbs,...knees,...whisk])meta[n]={q0:B[n].quaternion.clone(),side:ax(n,V3(0,0,1)),up:ax(n,V3(0,1,0)),x:B[n].getWorldPosition(V3()).x};
+ const xRoot=B.Root?B.Root.getWorldPosition(V3()).x:0,xHead=B.Head_5?B.Head_5.getWorldPosition(V3()).x+.04:.48;
+ root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(o.material){o.material.envMapIntensity=1.2;o.material.emissive=new THREE.Color(0x0a2030)}}});
+ G.DRAGON={root,chain,neck,limbs,knees,whisk,meta,xRoot,xHead}}catch(e){console.warn('dragon',e)}})();
+function makeDragon(){const D=G.DRAGON;const model=skClone(D.root);const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace(/^tripo::|^tripo/,'')]=o});
+ const tilt=new THREE.Group(),flip=new THREE.Group(),outer=new THREE.Group();tilt.add(model);flip.add(tilt);outer.add(flip);tilt.rotation.x=.38;return{outer,flip,tilt,model,B,ph:Math.random()*6,ang:null}}
+function poseDragon(I,dt,spd,bend){const D=G.DRAGON,M=D.meta,B=I.B;I.ph+=dt*(6+spd*.01);const ph=I.ph,_q=Q();bend=bend||{};
+ const rot=(n,axis,a)=>{const b=B[n];if(!b)return;b.quaternion.copy(M[n].q0).multiply(_q.setFromAxisAngle(M[n][axis],a))};
+ const rot2=(n,a1,a2)=>{const b=B[n];if(!b)return;b.quaternion.copy(M[n].q0).multiply(_q.setFromAxisAngle(M[n].side,a1)).multiply(Q().setFromAxisAngle(M[n].up,a2))};
+ // body: vertical S-wave travelling down the body + a softer lateral sway, amplitude grows toward the tail
+ D.chain.forEach((n,i)=>{const k=i/(D.chain.length-1);rot2(n,(bend[n]||0)+(.07+.05*k)*Math.sin(ph-i*.75),(.1+.1*k)*Math.sin(ph*.7-i*.6))});
+ // neck counters the wave so the head stays level and locked on its prey
+ D.neck.forEach((n,i)=>rot2(n,(bend[n]||0)-.05*Math.sin(ph+.5-i*.3),-.05*Math.sin(ph*.5)));
+ // legs paddle through the clouds, front and rear pairs in opposition; knees fold on the recovery stroke
+ D.limbs.forEach((n,i)=>{const p=ph*1.0+(i%2?Math.PI:0)+(i>1?Math.PI*.5:0);rot(n,'side',.55*Math.sin(p))});
+ D.knees.forEach((n,i)=>{const p=ph*1.0+(i%2?Math.PI:0)+(i>1?Math.PI*.5:0);rot(n,'side',-.45*Math.max(0,Math.cos(p)))});
+ D.whisk.forEach((n,i)=>rot(n,'side',.18*Math.sin(ph*1.3-i*.4)))}
 const PVC={};
 G.previewChar=(key,canvas,t,pose)=>{if(!charsReady||!G.CHARS[key])return false;let I=PVC[key];
  if(!I){const C=G.CHARS[key];const model=skClone(C.root);const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace('mixamorig','')]=o;if(o.isSkinnedMesh)o.frustumCulled=false});
   const holder=new THREE.Group();const yaw=new THREE.Group();holder.add(yaw);yaw.add(model);model.position.y=-.5;I=PVC[key]={base:C,bones:B,model,yaw,outer:holder,p:newPose(),seed:.3}}
  const tp=targetPose(I,pose||{},t);if(pose&&pose.ovr)for(const k in pose.ovr){if(typeof pose.ovr[k]==='object')Object.assign(tp[k],pose.ovr[k]);else tp[k]=pose.ovr[k]}applyPose(I,tp);I.yaw.rotation.y=pose&&pose.yawV!==undefined?pose.yawV:Math.sin(t*.6)*.5;
- if(pose&&pose.wings){if(!I.wings)attachWings(I,pose.wings.col);I.outer.updateMatrixWorld(true);for(let q=0;q<20;q++)updateWings(I,pose,.05,1)}
+ if(pose&&pose.wings){if(I.bones.WingL){I.wst={ph:(pose.t||0)*8.5,open:0};for(let q=0;q<30;q++)flapBones(I,pose,0.0);I.wst.ph=(pose.t||0)*8.5+1.2;flapBones(I,pose,0)}else{if(!I.wings)attachWings(I,pose.wings.col);I.outer.updateMatrixWorld(true);for(let q=0;q<20;q++)updateWings(I,pose,.05,1)}}
  if(pose&&pose.tint&&!I.tinted){I.tinted=1;I.model.traverse(o=>{if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.setHex(pose.tint)}})}
  pScene.add(I.outer);const S=canvas.width;R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(0,0,S/pr,S/pr);R.setScissor(0,0,S/pr,S/pr);R.setClearColor(0,0);R.clear();
  pCam.position.set(0,.02,2.05);pCam.lookAt(0,0,0);R.render(pScene,pCam);R.setScissorTest(false);R.setViewport(0,0,W,H);pCam.position.set(0,.15,3.2);pCam.lookAt(0,0,0);

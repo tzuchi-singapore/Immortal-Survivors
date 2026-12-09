@@ -355,8 +355,8 @@ const WEAPONS={
 };
 const W_IDS=Object.keys(WEAPONS);
 const HERO_CH={sword:'c_warrior',spear:'c_chibi',soul:'c_sage',monk:'c_monk'};
-const ENEMY_CH={bloodgen:'c_purple',jiangshi:'c_zombie',wolf:'c_wolf',skeleton:'c_skeleton',ghost:'c_ghost',imp:'c_imp',brute:'c_purple'};
-const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior',tribulation:'c_demonwarrior'};
+const ENEMY_CH={bloodgen:'c_bloodgen',jiangshi:'c_zombie',wolf:'c_wolf',skeleton:'c_skeleton',ghost:'c_ghost',imp:'c_imp',brute:'c_purple'};
+const BOSS_CH={wolfking:'c_wolf',jsgeneral:'c_zombie',corpseking:'c_emperor',bonegeneral:'c_skeleton',ghostbride:'c_ghost',soulancestor:'c_skking',implord:'c_imp',warlord:'c_purple',emperor:'c_demonwarrior',tribulation:'c_bloodlord'};
 const CHon=()=>G3on()&&G3D.charsReady&&G3D.charsReady();
 const KINDS={},ARCS={};W_IDS.forEach(k=>{KINDS[k]=WEAPONS[k].kind;ARCS[k]=WEAPONS[k].arc||0});
 const STAT_INFO={maxHp:['生命','Max HP',''],regen:['回春','Regen','/5s'],lifesteal:['吸血','Lifesteal','%'],dmg:['伤害','Damage','%'],melee:['近战','Melee','%'],spell:['法术','Spell','%'],
@@ -1501,9 +1501,9 @@ function actorFor(e){
   else if(e.isBoss&&!e.act&&Math.hypot(e.vx||0,e.vy||0)>5&&dist>220){fdx=e.vx;fdy=e.vy}
   const sp=e.freeze>0?0:Math.hypot(e.vx||0,e.vy||0);const grow=e.spawnIn>0?1-e.spawnIn/.25:1;
   return{obj:e,key,x:e.x,y:e.y,z,size:e.size*.98,yaw:Math.atan2(fdx,fdy),speed:sp,hop:e.d.beh==='hop'&&!e.isBoss?(e.hopZ||0):undefined,act,actK:k,spin,
-    hurt:e.hurtT||0,flash:e.isBoss?Math.min(.38,e.flash*4):Math.min(1,e.flash*9),frozen:e.freeze>0,burn:e.burn>0,enrage:e.isBoss&&e.phase===2,alpha:e.alpha,sx:grow,sy:grow,animRate:e.slowAmt?1-e.slowAmt:1,
+    hurt:e.hurtT||0,flash:(e.isBoss||e.mini)?Math.min(.2,e.flash*3):Math.min(1,e.flash*9),frozen:e.freeze>0,burn:e.burn>0,enrage:e.isBoss&&e.phase===2,alpha:e.alpha,sx:grow,sy:grow,animRate:e.slowAmt?1-e.slowAmt:1,
     trail:!!e.isBoss||e.mini||e.type==='skeleton'||e.type==='brute',trailCol:e.isBoss?(e.d.lord?0xff2030:0xff8a50):e.mini?0xff2030:0xffd0a0,
-    wings:e.isBoss&&e.d.lord?{fly:(e.z||0)>4,col:0x6a0812}:null,tint:e.isBoss&&e.d.lord?0xffd4cc:e.mini?0xff6060:null}}
+    wings:e.isBoss&&e.d.lord?{fly:(e.z||0)>4,col:0x6a0812}:null,tint:null}}
 function drawHero2D(){const h=HEROES.find(h=>h.id===run.hero);const img=IMG[h.img];const ph=P.anim*13,mv=P.moving;
   const bob=mv?-Math.abs(Math.sin(ph))*5:Math.sin(time*2.4)*1.2,rot=mv?Math.sin(ph)*.09:0,sy=mv?1-Math.abs(Math.cos(ph))*.04:1+Math.sin(time*2.4)*.012;
   const atk=run.lastFire&&time-run.lastFire<.3?Math.sin((time-run.lastFire)/.3*Math.PI):0;
